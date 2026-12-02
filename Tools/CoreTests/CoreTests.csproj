@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Compiles the Unity-independent rules code (Assets/DnD/Core) and its NUnit tests
+    as a console app, so the rules can be tested without opening Unity:
+        dotnet run (from Tools/CoreTests)
+    Uses the NUnit DLL that Unity's Test Framework puts in Library/PackageCache.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RollForward>Major</RollForward>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS1701;CS1702</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Runner.cs" />
+    <Compile Include="../../Assets/DnD/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="../../Assets/DnD/Tests/Editor/**/*.cs" LinkBase="Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="../../Library/PackageCache/com.unity.ext.nunit@*/net40/unity-custom/nunit.framework.dll" />
+  </ItemGroup>
+</Project>
