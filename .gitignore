@@ -50,3 +50,7 @@ crashlytics-build.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# Command-line test runner build output
+/Tools/**/bin/
+/Tools/**/obj/
