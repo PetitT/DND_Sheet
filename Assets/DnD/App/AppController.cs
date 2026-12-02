@@ -38,9 +38,16 @@ namespace DnD.App
         public CharacterStore Store => store;
         public IScreen Current => current;
 
+        InputAction backAction;
+
         void OnEnable()
         {
             document = GetComponent<UIDocument>();
+            // On Android the system back button/gesture arrives as Escape. An action (rather than polling
+            // wasPressedThisFrame) also catches presses that go down and up within a single frame.
+            backAction = new InputAction("Back", InputActionType.Button, "<Keyboard>/escape");
+            backAction.performed += _ => Back();
+            backAction.Enable();
         }
 
         void Start()
@@ -68,9 +75,6 @@ namespace DnD.App
 
         void Update()
         {
-            var keyboard = Keyboard.current;
-            // On Android the system back button arrives as Escape.
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Back();
             UpdateLayout();
         }
 
@@ -81,7 +85,12 @@ namespace DnD.App
 
         void OnApplicationQuit() => FlushSaves();
 
-        void OnDisable() => FlushSaves();
+        void OnDisable()
+        {
+            FlushSaves();
+            backAction?.Dispose();
+            backAction = null;
+        }
 
         // ---------------------------------------------------------------- navigation
 

@@ -51,8 +51,23 @@
 
 /* ------------------------------------------------------------ layout */
 
+/* Leather fills the phone's status bar / navigation bar area (the safe-area padding); parchment is the page. */
 .app {
     flex-grow: 1;
+    background-color: #2c1a10;
+    background-image: url("project://database/Assets/DnD/App/Art/leather.png");
+    background-size: 256px 256px;
+    background-repeat: repeat;
+}
+
+.app.landscape {
+    align-items: center;
+}
+
+.screen-host {
+    flex-grow: 1;
+    width: 100%;
+    overflow: hidden;
     background-color: #d9c49b;
     background-image: url("project://database/Assets/DnD/App/Art/parchment.png");
     -unity-background-image-tint-color: var(--page-tint);
@@ -60,26 +75,8 @@
     background-repeat: repeat;
 }
 
-.app.landscape {
-    align-items: center;
-    background-color: #2c1a10;
-    background-image: url("project://database/Assets/DnD/App/Art/leather.png");
-    -unity-background-image-tint-color: #ffffff;
-    background-size: 256px 256px;
-}
-
-.screen-host {
-    flex-grow: 1;
-    width: 100%;
-    overflow: hidden;
-}
-
 .app.landscape > .screen-host {
     max-width: 560px;
-    background-image: url("project://database/Assets/DnD/App/Art/parchment.png");
-    -unity-background-image-tint-color: var(--page-tint);
-    background-size: 512px 512px;
-    background-repeat: repeat;
 }
 
 /* Pinned to the host so a long scroll view can never push the top bar or tab bar off screen. */
@@ -200,7 +197,8 @@
     color: var(--leather-text);
 }
 
-.tab.tab-selected {
+.tab.tab-selected,
+.tab.tab-selected:focus {
     background-color: var(--crimson);
     border-color: var(--gold);
     color: var(--gold-bright);
@@ -249,6 +247,24 @@
 
 .btn:disabled {
     opacity: 0.35;
+}
+
+/* Replace the default theme's blue focus outline (shown after a tap on phones) with the theme's own borders. */
+.btn:focus {
+    border-color: var(--line);
+}
+
+.btn-primary:focus,
+.btn-danger:focus {
+    border-color: var(--crimson-dark);
+}
+
+.btn-good:focus {
+    border-color: #1d3d22;
+}
+
+.tab:focus {
+    border-color: rgba(0, 0, 0, 0);
 }
 
 .btn-primary {
@@ -316,6 +332,11 @@
 .btn-icon > .icon {
     width: 24px;
     height: 24px;
+}
+
+.fab,
+.fab:focus {
+    border-color: var(--gold);
 }
 
 .fab {

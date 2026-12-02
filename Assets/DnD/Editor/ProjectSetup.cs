@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEngine;
 
 namespace DnD.EditorTools
@@ -26,8 +27,34 @@ namespace DnD.EditorTools
             PlayerSettings.resizableWindow = true;
             PlayerSettings.runInBackground = false;
 
+            // Android: a stable package name (so reinstalls update the same app), 64-bit ARM, IL2CPP.
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, AndroidPackage);
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+
             AssetDatabase.SaveAssets();
-            Debug.Log("D&D player settings applied (portrait, windowed 480x900).");
+            Debug.Log("D&D player settings applied (portrait, windowed 480x900, Android " + AndroidPackage + ").");
+        }
+
+        public const string AndroidPackage = "com.dnd35.characters";
+
+        /// <summary>Builds an installable APK to Builds/Android. Also callable with -executeMethod in batch mode.</summary>
+        [MenuItem("D&D/Build Android APK")]
+        public static void BuildAndroid()
+        {
+            ApplyPlayerSettings();
+            EditorUserBuildSettings.buildAppBundle = false;
+            var options = new BuildPlayerOptions
+            {
+                scenes = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes),
+                locationPathName = "Builds/Android/DND35Characters.apk",
+                target = BuildTarget.Android,
+                options = BuildOptions.None,
+            };
+            var report = BuildPipeline.BuildPlayer(options);
+            Debug.Log($"Android build {report.summary.result}: {report.summary.outputPath} ({report.summary.totalSize / (1024 * 1024)} MB)");
+            if (Application.isBatchMode && report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                EditorApplication.Exit(1);
         }
 
         /// <summary>Builds the Windows player to Builds/Windows. Also callable with -executeMethod in batch mode.</summary>
