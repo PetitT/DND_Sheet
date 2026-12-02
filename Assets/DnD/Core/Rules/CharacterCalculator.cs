@@ -26,10 +26,9 @@ namespace DnD.Core
 
             var pool = BuildPool(c, sheet);
 
-            CalculateAbilities(c, sheet, pool);
-            CalculateEncumbrance(c, sheet);
+            CalculateAbilities(c, sheet);
+            CalculateArmor(c, sheet);
             AddClassFeatures(sheet, pool);
-            CalculateHitPoints(c, sheet, pool);
             CalculateDefense(sheet, pool);
             CalculateOffense(sheet, pool);
             CalculateSaves(sheet, pool);
@@ -83,32 +82,29 @@ namespace DnD.Core
 
         // ---------------------------------------------------------------- abilities
 
-        static void CalculateAbilities(Character c, CharacterSheet sheet, ModifierPool pool)
+        /// <summary>Scores are written by the player: the current score plus a temporary bonus or penalty.</summary>
+        static void CalculateAbilities(Character c, CharacterSheet sheet)
         {
             foreach (var a in AllAbilities)
             {
                 int i = (int)a;
                 var stat = new Stat()
-                    .Add("Base", c.abilityBase[i], keepZero: true)
-                    .Add($"{sheet.race.name} racial", sheet.race.abilityAdjustments[i])
-                    .Add("Level increases", c.abilityIncreases[i])
-                    .AddAll(pool.Get(Targets.Ability(a)));
+                    .Add("Current score", c.abilityScores[i], keepZero: true)
+                    .Add("Temporary", c.abilityTemp[i]);
                 sheet.abilities[i] = stat;
                 sheet.abilityMods[i] = Srd.AbilityModifier(Math.Max(0, stat.Total));
             }
         }
 
-        // ---------------------------------------------------------------- weight & armor
+        // ---------------------------------------------------------------- armor
 
-        static void CalculateEncumbrance(Character c, CharacterSheet sheet)
+        static void CalculateArmor(Character c, CharacterSheet sheet)
         {
-            float weight = c.money.CoinCount / 50f;
             int armorPenalty = 0;
             int maxDex = 99;
             int asf = 0;
             foreach (var item in c.inventory)
             {
-                if (item.carried) weight += item.TotalWeight;
                 if (!item.equipped || (item.kind != ItemKind.Armor && item.kind != ItemKind.Shield)) continue;
                 int penalty = item.armorCheckPenalty;
                 if (item.masterwork && penalty < 0) penalty += 1;
@@ -116,31 +112,9 @@ namespace DnD.Core
                 maxDex = Math.Min(maxDex, item.maxDex);
                 asf += Math.Max(0, item.spellFailure);
             }
-
-            var (light, medium, heavy) = Srd.CarryingCapacity(sheet.Score(Ability.Str), sheet.size);
-            sheet.carriedWeight = weight;
-            sheet.lightLoad = light;
-            sheet.mediumLoad = medium;
-            sheet.heavyLoad = heavy;
-            sheet.load = weight <= light ? LoadCategory.Light
-                : weight <= medium ? LoadCategory.Medium
-                : weight <= heavy ? LoadCategory.Heavy
-                : LoadCategory.Overloaded;
-
-            // Load and armor limits don't stack: the worse one applies.
-            int loadMaxDex = 99, loadPenalty = 0;
-            switch (sheet.load)
-            {
-                case LoadCategory.Medium: loadMaxDex = 3; loadPenalty = -3; break;
-                case LoadCategory.Heavy: loadMaxDex = 1; loadPenalty = -6; break;
-                case LoadCategory.Overloaded: loadMaxDex = 0; loadPenalty = -6; break;
-            }
-            sheet.maxDexBonus = Math.Min(maxDex, loadMaxDex);
-            sheet.armorCheckPenalty = Math.Min(armorPenalty, loadPenalty);
+            sheet.maxDexBonus = maxDex;
+            sheet.armorCheckPenalty = armorPenalty;
             sheet.arcaneSpellFailure = asf;
-
-            if (sheet.load == LoadCategory.Overloaded)
-                sheet.warnings.Add($"Carrying {weight:0.#} lb, more than the heavy load limit of {heavy:0} lb.");
         }
 
         static bool WearsArmor(Character c, ArmorCategory atLeast)
@@ -172,10 +146,9 @@ namespace DnD.Core
         {
             var c = sheet.character;
             bool unarmored = !WearsArmor(c, ArmorCategory.Light) && !CarriesShield(c);
-            bool lightLoad = sheet.load == LoadCategory.Light;
 
             int monk = ClassLevel(sheet, "monk");
-            if (monk > 0 && unarmored && lightLoad)
+            if (monk > 0 && unarmored)
             {
                 int wis = Math.Max(0, sheet.Mod(Ability.Wis));
                 pool.Add(new Modifier(Targets.AC, BonusType.Untyped, wis, "Monk AC bonus (Wis)"));
@@ -184,7 +157,7 @@ namespace DnD.Core
             }
 
             int barbarian = ClassLevel(sheet, "barbarian");
-            if (barbarian > 0 && !WearsArmor(c, ArmorCategory.Heavy) && sheet.load != LoadCategory.Heavy && sheet.load != LoadCategory.Overloaded)
+            if (barbarian > 0 && !WearsArmor(c, ArmorCategory.Heavy))
             {
                 pool.Add(new Modifier(Targets.Speed, BonusType.Untyped, 10, "Barbarian fast movement"));
             }
@@ -193,59 +166,6 @@ namespace DnD.Core
             {
                 pool.Add(new Modifier(Targets.AllSaves, BonusType.Untyped, Math.Max(0, sheet.Mod(Ability.Cha)), "Divine grace (Cha)"));
             }
-        }
-
-        // ---------------------------------------------------------------- hit points
-
-        static void CalculateHitPoints(Character c, CharacterSheet sheet, ModifierPool pool)
-        {
-            var hp = new Stat();
-            int con = sheet.Mod(Ability.Con);
-            if (sheet.level > 0)
-            {
-                if (c.hitDiceRolledTotal > 0)
-                {
-                    hp.Add("Hit dice (rolled)", c.hitDiceRolledTotal);
-                    hp.Add("Constitution", Math.Max(con * sheet.level, sheet.level - c.hitDiceRolledTotal));
-                }
-                else
-                {
-                    bool first = true;
-                    foreach (var cls in sheet.classes)
-                    {
-                        for (int i = 0; i < cls.levels; i++)
-                        {
-                            int die = first ? cls.hitDie : cls.hitDie / 2 + 1;
-                            // A level never gives less than 1 hit point, even with a Con penalty.
-                            int conPart = Math.Max(con, 1 - die);
-                            hp.Add(first ? $"{cls.name} 1st level (max d{cls.hitDie})" : $"{cls.name} (avg d{cls.hitDie})", die);
-                            hp.Add("Constitution", conPart);
-                            first = false;
-                        }
-                    }
-                    Merge(hp);
-                }
-            }
-            hp.AddAll(pool.Get(Targets.HP));
-            sheet.maxHp = hp;
-        }
-
-        /// <summary>Combines parts that share a label (e.g. one "Constitution" line instead of one per level).</summary>
-        static void Merge(Stat stat)
-        {
-            var order = new List<string>();
-            var sums = new Dictionary<string, int>();
-            foreach (var p in stat.parts)
-            {
-                if (!sums.ContainsKey(p.label))
-                {
-                    order.Add(p.label);
-                    sums[p.label] = 0;
-                }
-                sums[p.label] += p.value;
-            }
-            stat.parts.Clear();
-            foreach (var label in order) stat.Add(label, sums[label]);
         }
 
         // ---------------------------------------------------------------- AC & initiative
@@ -313,20 +233,11 @@ namespace DnD.Core
         {
             int baseSpeed = sheet.race.speed;
             var stat = new Stat().Add($"{sheet.race.name} base speed", baseSpeed, true);
-            bool slowed = WearsArmor(sheet.character, ArmorCategory.Medium) || sheet.load >= LoadCategory.Medium;
-            if (slowed && !sheet.race.ignoresEncumbranceSpeed)
+            if (WearsArmor(sheet.character, ArmorCategory.Medium) && !sheet.race.ignoresEncumbranceSpeed)
             {
-                stat.Add("Armor or load", Srd.ReducedSpeed(baseSpeed) - baseSpeed);
+                stat.Add("Medium or heavy armor", Srd.ReducedSpeed(baseSpeed) - baseSpeed);
             }
-            if (sheet.load == LoadCategory.Overloaded)
-            {
-                stat.parts.Clear();
-                stat.Add("Overloaded: can only stagger 5 ft", 5, true);
-            }
-            else
-            {
-                stat.AddAll(pool.Get(Targets.Speed));
-            }
+            stat.AddAll(pool.Get(Targets.Speed));
             sheet.speed = stat;
         }
 
@@ -591,13 +502,6 @@ namespace DnD.Core
             sheet.featsTaken = c.feats.Count;
             if (sheet.featsTaken > feats)
                 sheet.warnings.Add($"{sheet.featsTaken} feats taken, {feats} available at this level.");
-
-            sheet.abilityIncreasesAvailable = sheet.level / 4;
-            int used = 0;
-            foreach (var v in c.abilityIncreases) used += v;
-            sheet.abilityIncreasesUsed = used;
-            if (used > sheet.abilityIncreasesAvailable)
-                sheet.warnings.Add($"{used} ability increases used, {sheet.abilityIncreasesAvailable} available (one per 4 levels).");
 
             if (sheet.level > 0 && c.experience < Srd.ExperienceForLevel(sheet.level))
                 sheet.warnings.Add($"Level {sheet.level} needs {Srd.ExperienceForLevel(sheet.level):N0} XP.");

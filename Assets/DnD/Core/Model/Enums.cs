@@ -91,12 +91,4 @@ namespace DnD.Core
         Martial = 1,
         Exotic = 2,
     }
-
-    public enum LoadCategory
-    {
-        Light = 0,
-        Medium = 1,
-        Heavy = 2,
-        Overloaded = 3,
-    }
 }

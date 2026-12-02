@@ -20,42 +20,28 @@ namespace DnD.App
             Coin(coins, "SP", c.money.sp, v => { c.money.sp = v; s.Changed(); });
             Coin(coins, "CP", c.money.cp, v => { c.money.cp = v; s.Changed(); });
 
-            var load = Ui.Section(root, "Load", LoadName(sheet.load));
-            var bar = Ui.Div("load-track").Into(load);
-            float pct = sheet.heavyLoad <= 0 ? 1 : Math.Min(1, sheet.carriedWeight / sheet.heavyLoad);
-            var fill = Ui.Div("load-fill").Into(bar);
-            fill.style.width = Length.Percent(pct * 100f);
-            fill.EnableInClassList("load-medium", sheet.load == LoadCategory.Medium);
-            fill.EnableInClassList("load-heavy", sheet.load >= LoadCategory.Heavy);
-            Ui.Text($"{Ui.Weight(sheet.carriedWeight)} carried  ·  light {sheet.lightLoad:0}  ·  medium {sheet.mediumLoad:0}  ·  heavy {sheet.heavyLoad:0}", "hint").Into(load);
-            var row = Ui.Row("stat-row").Into(load);
+            var armor = Ui.Section(root, "Armor", "from equipped armor and shield");
+            var row = Ui.Row("stat-row").Into(armor);
             row.Add(Ui.StatBox("Armor penalty", sheet.armorCheckPenalty.ToString(), null));
             row.Add(Ui.StatBox("Max Dex", sheet.maxDexBonus >= 99 ? "-" : Ui.Signed(sheet.maxDexBonus), null));
             row.Add(Ui.StatBox("Spell failure", $"{sheet.arcaneSpellFailure}%", null));
 
             var add = Ui.Btn("Add", () => AddItem(s));
             var equipped = new List<InventoryItem>();
-            var carried = new List<InventoryItem>();
-            var stored = new List<InventoryItem>();
+            var others = new List<InventoryItem>();
             foreach (var item in c.inventory)
             {
                 if (item.equipped) equipped.Add(item);
-                else if (item.carried) carried.Add(item);
-                else stored.Add(item);
+                else others.Add(item);
             }
             var list = Ui.Section(root, "Equipped", null, add);
             if (equipped.Count == 0) Ui.Text("Nothing equipped. Tap the circle next to an item to wear or wield it.", "hint").Into(list);
             foreach (var item in equipped) list.Add(ItemRow(s, item));
 
-            if (carried.Count > 0)
+            if (others.Count > 0)
             {
-                var bag = Ui.Section(root, "Carried");
-                foreach (var item in carried) bag.Add(ItemRow(s, item));
-            }
-            if (stored.Count > 0)
-            {
-                var home = Ui.Section(root, "Not carried", "doesn't count toward load");
-                foreach (var item in stored) home.Add(ItemRow(s, item));
+                var bag = Ui.Section(root, "Inventory");
+                foreach (var item in others) bag.Add(ItemRow(s, item));
             }
         }
 
@@ -65,14 +51,6 @@ namespace DnD.App
             f.AddToClassList("coin-field");
         }
 
-        static string LoadName(LoadCategory l) => l switch
-        {
-            LoadCategory.Light => "Light load",
-            LoadCategory.Medium => "Medium load: speed reduced, max Dex +3, -3 armor check",
-            LoadCategory.Heavy => "Heavy load: speed reduced, max Dex +1, -6 armor check",
-            _ => "Overloaded!",
-        };
-
         public static bool CanEquip(InventoryItem item) =>
             item.kind == ItemKind.Weapon || item.kind == ItemKind.Armor || item.kind == ItemKind.Shield || item.kind == ItemKind.Magic;
 
@@ -81,7 +59,6 @@ namespace DnD.App
         {
             item.equipped = equipped;
             if (!equipped) return;
-            item.carried = true;
             if (item.kind != ItemKind.Armor && item.kind != ItemKind.Shield) return;
             foreach (var other in c.inventory)
                 if (other != item && other.kind == item.kind) other.equipped = false;
@@ -104,7 +81,6 @@ namespace DnD.App
             Ui.Text(name, "item-name").Into(info);
             string detail = Detail(item);
             if (!string.IsNullOrEmpty(detail)) Ui.Text(detail, "item-detail").Into(info);
-            Ui.Text(Ui.Weight(item.TotalWeight), "item-weight").Into(row);
             info.RegisterCallback<ClickEvent>(_ => ItemEditor.Show(s, item));
             return row;
         }
@@ -148,7 +124,7 @@ namespace DnD.App
                     a => $"{a.category} · AC +{a.bonus} · {Ui.Gp(a.cost)}",
                     a => Added(s, ItemFactory.FromArmor(a, size))));
                 Option("Adventuring gear", () => Dialogs.Pick("Gear", Srd.Gear, g => g.name,
-                    g => $"{Ui.Gp(g.cost)} · {Ui.Weight(g.weight)}",
+                    g => Ui.Gp(g.cost),
                     g => Added(s, ItemFactory.FromGear(g))));
                 Option("Custom or magic item", () =>
                 {

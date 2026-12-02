@@ -69,14 +69,14 @@ namespace DnD.App
             Ui.Text(string.IsNullOrWhiteSpace(c.name) ? "Unnamed" : c.name, "char-name").Into(info);
             Ui.Text($"{sheet.race.name}  ·  {sheet.ClassSummary}", "char-detail").Into(info);
 
-            int max = Math.Max(1, sheet.maxHp.Total);
+            int max = Math.Max(1, sheet.MaxHp);
             var hpRow = Ui.Row("hp-mini").Into(info);
             var track = Ui.Div("hp-track").Into(hpRow);
             var fill = Ui.Div("hp-fill").Into(track);
             float pct = Mathf.Clamp01((float)sheet.CurrentHp / max);
             fill.style.width = Length.Percent(pct * 100f);
             fill.EnableInClassList("hp-low", pct <= 0.25f);
-            Ui.Text($"{sheet.CurrentHp}/{sheet.maxHp.Total} HP", "hp-mini-text").Into(hpRow);
+            Ui.Text(sheet.MaxHp > 0 ? $"{sheet.CurrentHp}/{sheet.MaxHp} HP" : "HP not set", "hp-mini-text").Into(hpRow);
 
             var more = Ui.IconBtn(Icon.Kind.Dots, () => ShowActions(c), "more-btn").Into(card);
             more.RegisterCallback<ClickEvent>(e => e.StopPropagation());

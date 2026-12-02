@@ -131,8 +131,6 @@ namespace DnD.App
 
         public static string Signed(int v) => Srd.FormatBonus(v);
 
-        public static string Weight(float lb) => lb == Mathf.Round(lb) ? $"{lb:0} lb" : $"{lb:0.##} lb";
-
         public static string Gp(float gp) => gp >= 1 || gp == 0 ? $"{gp:0.##} gp" : gp >= 0.1f ? $"{gp * 10:0.#} sp" : $"{gp * 100:0} cp";
 
         public static List<string> Names<T>(IReadOnlyList<T> items, Func<T, string> name)

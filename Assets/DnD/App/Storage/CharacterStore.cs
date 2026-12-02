@@ -80,7 +80,7 @@ namespace DnD.App
         public Character Import(string json, IEnumerable<Character> existing)
         {
             var c = FromJson(json);
-            if (c == null || c.abilityBase == null) throw new FormatException("This text isn't a character export.");
+            if (c == null || c.abilityScores == null) throw new FormatException("This text isn't a character export.");
             foreach (var other in existing)
             {
                 if (other.id == c.id)

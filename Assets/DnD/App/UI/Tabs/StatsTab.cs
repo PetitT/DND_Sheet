@@ -23,13 +23,18 @@ namespace DnD.App
 
             BuildHitPoints(s, root);
 
-            var abilities = Ui.Section(root, "Abilities");
+            var abilities = Ui.Section(root, "Abilities", "tap to edit");
             var grid = Ui.Row("ability-grid").Into(abilities);
             for (int i = 0; i < 6; i++)
             {
                 var a = (Ability)i;
-                var box = Ui.StatBox(AbilityShort[i], sheet.Score(a).ToString(), sheet.abilities[i], "ability-box").Into(grid);
+                var box = Ui.StatBox(AbilityShort[i], sheet.Score(a).ToString(), null, "ability-box").Into(grid);
                 Ui.Text(Ui.Signed(sheet.Mod(a)), "ability-mod").Into(box);
+                int temp = c.abilityTemp[i];
+                if (temp != 0) Ui.Text($"{c.abilityScores[i]} {Ui.Signed(temp)} temp", "ability-temp").Into(box);
+                box.EnableInClassList("ability-has-temp", temp != 0);
+                box.AddToClassList("tappable");
+                box.RegisterCallback<ClickEvent>(_ => EditAbility(s, a));
             }
 
             var defense = Ui.Section(root, "Defense");
@@ -62,22 +67,30 @@ namespace DnD.App
         {
             var c = s.C;
             var sheet = s.S;
-            int max = sheet.maxHp.Total;
+            int max = sheet.MaxHp;
             int current = sheet.CurrentHp;
+            bool set = max > 0 || c.currentHp != 0;
 
-            var card = Ui.Section(root, "Hit points", StatusText(current, c.nonlethalDamage));
+            var card = Ui.Section(root, "Hit points", set ? StatusText(c.currentHp, c.nonlethalDamage) : "tap the numbers to write your hit points");
             var top = Ui.Row("hp-top").Into(card);
             var big = Ui.Div("hp-big", "tappable").Into(top);
-            Ui.Text(current.ToString(), "hp-current").Into(big).EnableInClassList("hp-low", current <= max / 4);
+            Ui.Text(current.ToString(), "hp-current").Into(big).EnableInClassList("hp-low", set && current <= max / 4);
             Ui.Text($"/ {max}", "hp-max").Into(big);
-            big.RegisterCallback<ClickEvent>(_ => Dialogs.Explain("Max HP", max.ToString(), sheet.maxHp));
+            big.RegisterCallback<ClickEvent>(_ => EditHitPoints(s));
             top.Add(Ui.Spacer());
 
             var buttons = Ui.Div("hp-buttons").Into(top);
-            Ui.Btn("Damage", () => AskAmount("Take damage", "Damage", n => { c.damageTaken += n; s.Changed(); }), "btn-danger").Into(buttons);
+            Ui.Btn("Damage", () => AskAmount("Take damage", "Damage", n =>
+            {
+                // Temporary hit points are lost first.
+                int fromTemp = Math.Min(c.temporaryHp, n);
+                c.temporaryHp -= fromTemp;
+                c.currentHp -= n - fromTemp;
+                s.Changed();
+            }), "btn-danger").Into(buttons);
             Ui.Btn("Heal", () => AskAmount("Heal", "Heal", n =>
             {
-                c.damageTaken = Math.Max(0, c.damageTaken - n);
+                c.currentHp = c.maxHp > 0 ? Math.Min(c.maxHp, c.currentHp + n) : c.currentHp + n;
                 c.nonlethalDamage = Math.Max(0, c.nonlethalDamage - n);
                 s.Changed();
             }), "btn-good").Into(buttons);
@@ -95,16 +108,65 @@ namespace DnD.App
             Labeled(quick, "Nonlethal", Ui.Stepper(c.nonlethalDamage.ToString(),
                 () => { c.nonlethalDamage = Math.Max(0, c.nonlethalDamage - 1); s.Changed(); },
                 () => { c.nonlethalDamage++; s.Changed(); }, c.nonlethalDamage > 0));
-            if (c.damageTaken > 0 || c.nonlethalDamage > 0 || c.temporaryHp > 0)
+            if (c.currentHp < c.maxHp || c.nonlethalDamage > 0 || c.temporaryHp > 0)
             {
                 Ui.Btn("Full rest", () =>
                 {
-                    c.damageTaken = 0;
+                    c.currentHp = c.maxHp;
                     c.nonlethalDamage = 0;
                     c.temporaryHp = 0;
                     s.Changed();
                 }, "btn-flat", "btn-small").Into(card);
             }
+        }
+
+        /// <summary>Lets the player write current and max hit points directly.</summary>
+        public static void EditHitPoints(SheetScreen s)
+        {
+            var c = s.C;
+            int max = c.maxHp, current = c.currentHp;
+            Dialogs.Show("Hit points", (body, _) =>
+            {
+                var row = Ui.Row("field-row").Into(body);
+                var cur = Ui.IntField("Current HP", current, v => current = v).Into(row);
+                cur.isDelayed = false;
+                cur.keyboardType = TouchScreenKeyboardType.NumbersAndPunctuation;
+                var mx = Ui.IntField("Max HP", max, v => max = Math.Max(0, v)).Into(row);
+                mx.isDelayed = false;
+                Ui.Text("Write them as on your sheet; temporary hit points are tracked separately.", "hint").Into(body);
+            },
+            new Dialogs.DialogButton("Cancel"),
+            new Dialogs.DialogButton("Save", () =>
+            {
+                c.maxHp = max;
+                c.currentHp = current;
+                s.Changed();
+            }, "btn-primary"));
+        }
+
+        /// <summary>Lets the player write an ability's current score and a temporary bonus or penalty.</summary>
+        public static void EditAbility(SheetScreen s, Ability a)
+        {
+            var c = s.C;
+            int i = (int)a;
+            int score = c.abilityScores[i], temp = c.abilityTemp[i];
+            Dialogs.Show(CharacterCalculator.AbilityName(a), (body, _) =>
+            {
+                var row = Ui.Row("field-row").Into(body);
+                var sc = Ui.IntField("Current", score, v => score = v).Into(row);
+                sc.isDelayed = false;
+                var tp = Ui.IntField("Temporary", temp, v => temp = v).Into(row);
+                tp.isDelayed = false;
+                tp.keyboardType = TouchScreenKeyboardType.NumbersAndPunctuation;
+                Ui.Text("Temporary is a bonus or penalty (e.g. +4 Bull's Strength, -2 ability damage). Use a minus sign for penalties.", "hint").Into(body);
+            },
+            new Dialogs.DialogButton("Cancel"),
+            new Dialogs.DialogButton("Save", () =>
+            {
+                c.abilityScores[i] = Math.Max(0, score);
+                c.abilityTemp[i] = temp;
+                s.Changed();
+            }, "btn-primary"));
         }
 
         static void Labeled(VisualElement parent, string label, VisualElement control)

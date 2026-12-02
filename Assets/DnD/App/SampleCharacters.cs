@@ -9,8 +9,9 @@ namespace DnD.App
         public static List<Character> Create()
         {
             var fighter = CharacterFactory.Create("Valeros", "human", "fighter");
-            fighter.abilityBase = new[] { 16, 13, 14, 10, 12, 8 };
-            fighter.abilityIncreases[0] = 1;
+            fighter.abilityScores = new[] { 17, 13, 14, 10, 12, 8 };
+            fighter.maxHp = 47;
+            fighter.currentHp = 38;
             fighter.classes[0].levels = 5;
             fighter.experience = 10500;
             fighter.alignment = "Neutral Good";
@@ -23,7 +24,6 @@ namespace DnD.App
                 fighter.feats.Add(new FeatEntry(id));
             fighter.feats.Add(new FeatEntry("weapon_focus", "Longsword"));
             fighter.feats.Add(new FeatEntry("weapon_specialization", "Longsword"));
-            fighter.damageTaken = 9;
             var sword = fighter.inventory.Find(i => i.name == "Longsword");
             if (sword != null)
             {
@@ -37,7 +37,9 @@ namespace DnD.App
             fighter.customModifiers.Add(new Modifier(Targets.Attack, BonusType.Morale, 1, "Bless") { active = false });
 
             var rogue = CharacterFactory.Create("Lidda", "halfling", "rogue");
-            rogue.abilityBase = new[] { 10, 16, 12, 14, 10, 12 };
+            rogue.abilityScores = new[] { 8, 18, 12, 14, 10, 12 };
+            rogue.maxHp = 17;
+            rogue.currentHp = 17;
             rogue.classes[0].levels = 3;
             rogue.experience = 3200;
             rogue.alignment = "Chaotic Neutral";
@@ -50,8 +52,9 @@ namespace DnD.App
             rogue.money.gp = 85;
 
             var wizard = CharacterFactory.Create("Mialee", "elf", "wizard");
-            wizard.abilityBase = new[] { 8, 14, 13, 16, 12, 10 };
-            wizard.abilityIncreases[3] = 1;
+            wizard.abilityScores = new[] { 8, 16, 11, 17, 12, 10 };
+            wizard.maxHp = 13;
+            wizard.currentHp = 13;
             wizard.classes[0].levels = 4;
             wizard.experience = 6800;
             wizard.alignment = "Neutral Good";

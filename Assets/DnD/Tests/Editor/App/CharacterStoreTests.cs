@@ -27,7 +27,10 @@ namespace DnD.Tests
         {
             var store = new CharacterStore(root);
             var c = CharacterFactory.Create("Lidda", "halfling", "rogue");
-            c.abilityBase = new[] { 10, 17, 12, 14, 10, 8 };
+            c.abilityScores = new[] { 10, 17, 12, 14, 10, 8 };
+            c.abilityTemp[1] = -2;
+            c.maxHp = 17;
+            c.currentHp = 11;
             c.skills.Add(new SkillRank("hide", 4));
             c.skills.Add(new SkillRank("craft", 2, "traps"));
             c.feats.Add(new FeatEntry("skill_focus", "hide"));
@@ -40,7 +43,9 @@ namespace DnD.Tests
             Assert.That(loaded, Has.Count.EqualTo(1));
             var l = loaded[0];
             Assert.That(l.id, Is.EqualTo(c.id));
-            Assert.That(l.abilityBase, Is.EqualTo(c.abilityBase));
+            Assert.That(l.abilityScores, Is.EqualTo(c.abilityScores));
+            Assert.That(l.abilityTemp[1], Is.EqualTo(-2));
+            Assert.That((l.maxHp, l.currentHp), Is.EqualTo((17, 11)));
             Assert.That(l.skills, Has.Count.EqualTo(2));
             Assert.That(l.skills[1].subtype, Is.EqualTo("traps"));
             Assert.That(l.feats[0].parameter, Is.EqualTo("hide"));

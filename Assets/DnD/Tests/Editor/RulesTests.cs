@@ -59,19 +59,6 @@ namespace DnD.Tests
             Assert.That(Srd.ReducedSpeed(speed), Is.EqualTo(expected));
         }
 
-        [Test]
-        public void CarryingCapacity()
-        {
-            var (light, medium, heavy) = Srd.CarryingCapacity(10, Size.Medium);
-            Assert.That((light, medium, heavy), Is.EqualTo((33f, 66f, 100f)));
-
-            // Above 29: x4 for every 10 points.
-            Assert.That(Srd.CarryingCapacity(30, Size.Medium).heavy, Is.EqualTo(1600f));
-
-            // Small creatures carry 3/4.
-            Assert.That(Srd.CarryingCapacity(10, Size.Small).heavy, Is.EqualTo(75f));
-        }
-
         [TestCase("x3", "19-20/x3")]
         [TestCase("19-20/x2", "17-20/x2")]
         [TestCase("18-20/x2", "15-20/x2")]

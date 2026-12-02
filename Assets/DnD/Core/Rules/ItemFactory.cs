@@ -19,7 +19,6 @@ namespace DnD.Core
                 critical = w.critical,
                 rangeFt = w.range,
                 damageType = w.damageType,
-                weight = small ? w.weight / 2f : w.weight,
                 costGp = w.cost,
                 finesse = Srd.IsFinesseWeapon(w),
             };
@@ -27,7 +26,6 @@ namespace DnD.Core
 
         public static InventoryItem FromArmor(ArmorDef a, Size wearerSize)
         {
-            bool small = IsSmall(wearerSize);
             return new InventoryItem
             {
                 name = a.name,
@@ -37,7 +35,6 @@ namespace DnD.Core
                 maxDex = a.maxDex,
                 armorCheckPenalty = a.checkPenalty,
                 spellFailure = a.spellFailure,
-                weight = small ? a.weight / 2f : a.weight,
                 costGp = a.cost,
             };
         }
@@ -46,7 +43,6 @@ namespace DnD.Core
         {
             name = g.name,
             kind = g.kind,
-            weight = g.weight,
             costGp = g.cost,
         };
     }

@@ -17,9 +17,7 @@ namespace DnD.App
             var row = Ui.Row("stat-row").Into(summary);
             int left = sheet.featsAvailable - sheet.featsTaken;
             row.Add(Ui.StatBox("Feats", $"{sheet.featsTaken} / {sheet.featsAvailable}", null, left < 0 ? "stat-bad" : left > 0 ? "stat-accent" : null));
-            row.Add(Ui.StatBox("Ability increases", $"{sheet.abilityIncreasesUsed} / {sheet.abilityIncreasesAvailable}", null,
-                sheet.abilityIncreasesUsed < sheet.abilityIncreasesAvailable ? "stat-accent" : null));
-            Ui.Text("Available feats include class bonus feats (fighter, wizard, monk, ranger) and the human bonus feat. Ability increases are set on the Bio tab.", "hint").Into(summary);
+            Ui.Text("Available feats include class bonus feats (fighter, wizard, monk, ranger) and the human bonus feat.", "hint").Into(summary);
 
             var list = Ui.Section(root, "Feats", null, Ui.Btn("Add", () => ShowAddFeat(s)));
             if (c.feats.Count == 0) Ui.Text("No feats yet.", "hint").Into(list);

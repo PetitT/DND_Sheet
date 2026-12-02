@@ -4,12 +4,16 @@ A mobile (Android-first) character manager for Dungeons & Dragons 3.5, built wit
 
 - Keep several characters and switch between them.
 - Abilities, classes and levels (multiclass and custom/prestige classes), skills, feats, equipment, money, spells per day.
-- Numbers are calculated from SRD rules: ability modifiers, HP, AC / touch / flat-footed, saves, BAB and iterative attacks,
-  weapon attack and damage lines, skill totals (ranks, armor check penalty, synergies, racial and feat bonuses),
-  carrying capacity and speed, spell slots with bonus spells and save DCs.
+- You write your ability scores (current score + a temporary bonus/penalty) and your hit points (current and max);
+  the app doesn't calculate those.
+- Everything else is calculated from SRD rules and your scores: ability modifiers, AC / touch / flat-footed, saves,
+  BAB and iterative attacks, weapon attack and damage lines, skill totals (ranks, armor check penalty, synergies,
+  racial and feat bonuses), speed in armor, spell slots with bonus spells and save DCs.
+- Item weight, carrying capacity and load are not tracked.
 - 3.5 bonus stacking: same-type bonuses don't stack, except dodge, circumstance and untyped; penalties always stack.
-- Tap any number to see how it's built.
-- Effects (Bless, Mage Armor, ability damage...) and magic items (Ring of protection, Cloak of resistance...) as toggleable modifiers.
+- Tap any calculated number to see how it's built; tap an ability or the hit points to edit them.
+- Effects (Bless, Mage Armor...) and magic items (Ring of protection, Cloak of resistance...) as toggleable modifiers.
+- Characters saved by older versions are migrated: their calculated scores and HP become the written values.
 - Saved on the device as JSON (autosave). Export/import through the clipboard.
 
 Rules content comes from the D&D 3.5 System Reference Document (Open Game License). Non-SRD content can be entered

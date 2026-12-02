@@ -15,8 +15,10 @@ namespace DnD.Core
         public readonly Stat[] abilities = new Stat[6];
         public readonly int[] abilityMods = new int[6];
 
-        public Stat maxHp;
-        public int CurrentHp => maxHp.Total - character.damageTaken + character.temporaryHp;
+        /// <summary>Written by the player.</summary>
+        public int MaxHp => character.maxHp;
+        /// <summary>Current hit points plus temporary hit points.</summary>
+        public int CurrentHp => character.currentHp + character.temporaryHp;
 
         public Stat ac;
         public Stat touchAc;
@@ -40,14 +42,6 @@ namespace DnD.Core
 
         public int featsAvailable;
         public int featsTaken;
-        public int abilityIncreasesAvailable;
-        public int abilityIncreasesUsed;
-
-        public float carriedWeight;
-        public float lightLoad;
-        public float mediumLoad;
-        public float heavyLoad;
-        public LoadCategory load;
         public int armorCheckPenalty;
         /// <summary>99 when nothing limits Dexterity.</summary>
         public int maxDexBonus = 99;

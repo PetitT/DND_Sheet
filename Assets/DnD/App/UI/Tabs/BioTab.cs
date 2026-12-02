@@ -34,10 +34,11 @@ namespace DnD.App
             BuildLevels(s, root);
             BuildAbilities(s, root);
 
-            var hp = Ui.Section(root, "Hit dice");
-            Ui.Text("Leave at 0 to use maximum hit points at 1st level and the average (rounded up) after. Enter the total of your hit dice rolls (without Constitution) to use rolled hit points.", "hint").Into(hp);
-            Ui.IntField("Rolled total", c.hitDiceRolledTotal, v => { c.hitDiceRolledTotal = Math.Max(0, v); s.Changed(); }).Into(hp);
-            Ui.Text($"Max HP: {sheet.maxHp.Total}", "hint").Into(hp);
+            var hp = Ui.Section(root, "Hit points");
+            var hpRow = Ui.Row("field-row").Into(hp);
+            var cur = Ui.IntField("Current HP", c.currentHp, v => { c.currentHp = v; s.Changed(); }).Into(hpRow);
+            cur.keyboardType = UnityEngine.TouchScreenKeyboardType.NumbersAndPunctuation;
+            Ui.IntField("Max HP", c.maxHp, v => { c.maxHp = Math.Max(0, v); s.Changed(); }).Into(hpRow);
 
             var notes = Ui.Section(root, "Notes");
             Ui.Field(null, c.notes, v => { c.notes = v; s.Changed(); }, multiline: true).Into(notes).AddToClassList("notes-field");
@@ -155,18 +156,16 @@ namespace DnD.App
             }, buttons.ToArray());
         }
 
+        /// <summary>Two fields per ability, written by the player: the current score and a temporary bonus or penalty.</summary>
         static void BuildAbilities(SheetScreen s, VisualElement root)
         {
             var c = s.C;
             var sheet = s.S;
-            string sub = sheet.abilityIncreasesAvailable > 0
-                ? $"level increases used {sheet.abilityIncreasesUsed} of {sheet.abilityIncreasesAvailable}"
-                : "rolled or point-buy scores";
-            var card = Ui.Section(root, "Ability scores", sub);
+            var card = Ui.Section(root, "Ability scores", "write your scores as on your sheet");
             var header = Ui.Row("ability-edit-header").Into(card);
             Ui.Text("", "ability-edit-name").Into(header);
-            Ui.Text("Base", "ability-edit-caption").Into(header);
-            Ui.Text("Level +", "ability-edit-caption").Into(header);
+            Ui.Text("Current", "ability-edit-caption").Into(header);
+            Ui.Text("Temporary", "ability-edit-caption").Into(header);
             Ui.Text("Total", "ability-edit-total-caption").Into(header);
 
             for (int i = 0; i < 6; i++)
@@ -175,35 +174,14 @@ namespace DnD.App
                 var a = (Ability)i;
                 var row = Ui.Row("ability-edit-row").Into(card);
                 Ui.Text(CharacterCalculator.AbilityName(a), "ability-edit-name").Into(row);
-                row.Add(Ui.Stepper(c.abilityBase[index].ToString(),
-                    () => { c.abilityBase[index] = Math.Max(1, c.abilityBase[index] - 1); s.Changed(); },
-                    () => { c.abilityBase[index] = Math.Min(50, c.abilityBase[index] + 1); s.Changed(); },
-                    c.abilityBase[index] > 1));
-                row.Add(Ui.Stepper(c.abilityIncreases[index].ToString(),
-                    () => { c.abilityIncreases[index] = Math.Max(0, c.abilityIncreases[index] - 1); s.Changed(); },
-                    () => { c.abilityIncreases[index]++; s.Changed(); },
-                    c.abilityIncreases[index] > 0, sheet.abilityIncreasesUsed < sheet.abilityIncreasesAvailable));
+                Ui.IntField(null, c.abilityScores[index], v => { c.abilityScores[index] = Math.Max(0, v); s.Changed(); })
+                    .Cls("ability-edit-field").Into(row);
+                var temp = Ui.IntField(null, c.abilityTemp[index], v => { c.abilityTemp[index] = v; s.Changed(); })
+                    .Cls("ability-edit-field").Into(row);
+                temp.keyboardType = UnityEngine.TouchScreenKeyboardType.NumbersAndPunctuation;
                 Ui.Text($"{sheet.Score(a)} ({Ui.Signed(sheet.Mod(a))})", "ability-edit-total").Into(row);
             }
-            int adj = 0;
-            foreach (var v in sheet.race.abilityAdjustments) adj += Math.Abs(v);
-            if (adj > 0) Ui.Text($"Totals include {sheet.race.name} racial adjustments and any item or effect bonuses.", "hint").Into(card);
-
-            int cost = PointBuyCost(c.abilityBase);
-            Ui.Text(cost >= 0 ? $"Point-buy cost of base scores: {cost} (standard campaign: 25)" : "Base scores are outside the 8-18 point-buy range.", "hint").Into(card);
-        }
-
-        /// <summary>DMG point buy: 8 costs 0 ... 18 costs 16. Returns -1 if a score is outside 8-18.</summary>
-        public static int PointBuyCost(int[] scores)
-        {
-            int[] cost = { 0, 1, 2, 3, 4, 5, 6, 8, 10, 13, 16 };
-            int total = 0;
-            foreach (var sc in scores)
-            {
-                if (sc < 8 || sc > 18) return -1;
-                total += cost[sc - 8];
-            }
-            return total;
+            Ui.Text("Temporary is a bonus or penalty from spells, items or ability damage; use a minus sign for penalties.", "hint").Into(card);
         }
     }
 }

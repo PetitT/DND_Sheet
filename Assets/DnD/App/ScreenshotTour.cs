@@ -49,6 +49,17 @@ namespace DnD.App
             sheet.ScrollToBottom();
             yield return Shot("03-fighter-stats-bottom");
 
+            sheet.C.abilityTemp[(int)Ability.Str] = 4;
+            sheet.SelectTab(SheetScreen.Tab.Stats, true);
+            sheet.Changed();
+            yield return Shot("03b-stats-with-temp-str");
+            StatsTab.EditAbility(sheet, Ability.Str);
+            yield return Shot("03c-edit-ability");
+            Dialogs.CloseAll();
+            StatsTab.EditHitPoints(sheet);
+            yield return Shot("03d-edit-hp");
+            Dialogs.CloseAll();
+
             sheet.SelectTab(SheetScreen.Tab.Stats, true);
             Dialogs.Explain("AC", sheet.S.ac.Total.ToString(), sheet.S.ac);
             yield return Shot("04-explain-ac");

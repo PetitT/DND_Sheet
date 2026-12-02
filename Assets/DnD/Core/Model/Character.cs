@@ -11,7 +11,8 @@ namespace DnD.Core
     [Serializable]
     public class Character
     {
-        public const int CurrentSchemaVersion = 1;
+        /// <summary>2: ability scores and hit points are entered by the player instead of calculated.</summary>
+        public const int CurrentSchemaVersion = 2;
 
         public int schemaVersion = CurrentSchemaVersion;
         public string id = Guid.NewGuid().ToString("N");
@@ -28,21 +29,26 @@ namespace DnD.Core
         public string notes = "";
         public int experience;
 
-        /// <summary>Rolled/bought scores before racial adjustments, indexed by <see cref="Ability"/>.</summary>
-        public int[] abilityBase = { 10, 10, 10, 10, 10, 10 };
+        /// <summary>Ability scores as the player writes them (racial adjustments, level increases, items included), indexed by <see cref="Ability"/>.</summary>
+        public int[] abilityScores = { 10, 10, 10, 10, 10, 10 };
 
-        /// <summary>Points added from the +1 every 4 levels, indexed by <see cref="Ability"/>.</summary>
-        public int[] abilityIncreases = new int[6];
+        /// <summary>Temporary bonus or penalty the player writes per ability (spells, ability damage...).</summary>
+        public int[] abilityTemp = new int[6];
 
         /// <summary>Class levels; the first entry is the class taken at 1st level.</summary>
         public List<ClassLevel> classes = new List<ClassLevel>();
 
-        /// <summary>Total HP rolled on hit dice (without Con). 0 = use max at 1st level and average after.</summary>
-        public int hitDiceRolledTotal;
-
-        public int damageTaken;
+        /// <summary>Hit points as the player writes them.</summary>
+        public int maxHp;
+        public int currentHp;
         public int nonlethalDamage;
         public int temporaryHp;
+
+        // Schema 1 fields, read only to migrate older saves (see Migrations).
+        public int[] abilityBase;
+        public int[] abilityIncreases;
+        public int hitDiceRolledTotal;
+        public int damageTaken;
 
         public List<SkillRank> skills = new List<SkillRank>();
         public List<FeatEntry> feats = new List<FeatEntry>();
@@ -72,9 +78,12 @@ namespace DnD.Core
         public void EnsureValid()
         {
             if (string.IsNullOrEmpty(id)) id = Guid.NewGuid().ToString("N");
-            if (abilityBase == null || abilityBase.Length != 6) abilityBase = Resize(abilityBase, 10);
-            if (abilityIncreases == null || abilityIncreases.Length != 6) abilityIncreases = Resize(abilityIncreases, 0);
             classes ??= new List<ClassLevel>();
+            if (schemaVersion < 2) Migrations.ToVersion2(this);
+            if (abilityScores == null || abilityScores.Length != 6) abilityScores = Resize(abilityScores, 10);
+            if (abilityTemp == null || abilityTemp.Length != 6) abilityTemp = Resize(abilityTemp, 0);
+            abilityBase = null;
+            abilityIncreases = null;
             foreach (var c in classes) c.customClassSkills ??= new List<string>();
             skills ??= new List<SkillRank>();
             feats ??= new List<FeatEntry>();
@@ -172,13 +181,9 @@ namespace DnD.Core
         public string name = "Item";
         public ItemKind kind = ItemKind.Gear;
         public int quantity = 1;
-        /// <summary>Weight of one unit, in pounds.</summary>
-        public float weight;
         public float costGp;
         /// <summary>Worn/wielded. Only equipped items give AC, bonuses and attack lines.</summary>
         public bool equipped;
-        /// <summary>False = left at camp/home: doesn't count toward carried weight.</summary>
-        public bool carried = true;
         public string notes = "";
 
         /// <summary>Bonuses this item grants while equipped (e.g. Ring of Protection: Deflection +2 AC).</summary>
@@ -205,8 +210,6 @@ namespace DnD.Core
         public int maxDex = 99;
         public int armorCheckPenalty;
         public int spellFailure;
-
-        public float TotalWeight => weight * Math.Max(0, quantity);
     }
 
     [Serializable]

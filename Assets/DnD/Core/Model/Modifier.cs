@@ -64,8 +64,8 @@ namespace DnD.Core
         /// <summary>Targets offered in the "add modifier" picker (skills are added separately).</summary>
         public static readonly string[] Common =
         {
-            Str, Dex, Con, Int, Wis, Cha, AC, Initiative, Fort, Ref, Will, AllSaves,
-            Attack, MeleeAttack, RangedAttack, Damage, Grapple, HP, Speed, AllSkills,
+            AC, Initiative, Fort, Ref, Will, AllSaves,
+            Attack, MeleeAttack, RangedAttack, Damage, Grapple, Speed, AllSkills,
         };
 
         static readonly Dictionary<string, string> Names = new Dictionary<string, string>

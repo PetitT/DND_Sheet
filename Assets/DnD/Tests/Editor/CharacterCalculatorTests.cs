@@ -9,7 +9,7 @@ namespace DnD.Tests
         static Character Make(string race, string cls, int level, int str = 10, int dex = 10, int con = 10, int intel = 10, int wis = 10, int cha = 10)
         {
             var c = new Character { raceId = race };
-            c.abilityBase = new[] { str, dex, con, intel, wis, cha };
+            c.abilityScores = new[] { str, dex, con, intel, wis, cha };
             c.classes.Add(new ClassLevel(cls, level));
             c.experience = Srd.ExperienceForLevel(level);
             return c;
@@ -30,7 +30,7 @@ namespace DnD.Tests
         public void HumanFighterStartingCharacter()
         {
             var c = CharacterFactory.Create("Valeros", "human", "fighter");
-            c.abilityBase = new[] { 16, 14, 14, 10, 12, 8 };
+            c.abilityScores = new[] { 16, 14, 14, 10, 12, 8 };
             var s = CharacterCalculator.Calculate(c);
 
             // Chainmail +5, heavy steel shield +2, Dex +2 (chainmail max Dex is 2).
@@ -39,7 +39,6 @@ namespace DnD.Tests
             Assert.That(s.flatFootedAc.Total, Is.EqualTo(17));
             Assert.That(s.armorCheckPenalty, Is.EqualTo(-7));
             Assert.That(s.speed.Total, Is.EqualTo(20), "medium armor slows to 20 ft");
-            Assert.That(s.maxHp.Total, Is.EqualTo(12), "d10 max + Con 2");
             Assert.That(s.fortitude.Total, Is.EqualTo(4));
             Assert.That(s.reflex.Total, Is.EqualTo(2));
             Assert.That(s.will.Total, Is.EqualTo(1));
@@ -53,9 +52,6 @@ namespace DnD.Tests
             Assert.That(longsword.damageText, Is.EqualTo("1d8+3"));
             Assert.That(longsword.critical, Is.EqualTo("19-20/x2"));
 
-            // 40 chainmail + 15 shield + 4 sword + 2 backpack + 5 bedroll + 4 waterskin + 4 rations + 2 (100 coins)
-            Assert.That(s.carriedWeight, Is.EqualTo(76f).Within(0.01f));
-            Assert.That(s.load, Is.EqualTo(LoadCategory.Light), "Str 16 light load is up to 76 lb");
             Assert.That(Skill(s, "climb").Total, Is.EqualTo(3 - 7));
             Assert.That(Skill(s, "swim").Total, Is.EqualTo(3 - 14), "Swim takes double armor check penalty");
         }
@@ -63,7 +59,8 @@ namespace DnD.Tests
         [Test]
         public void HalflingRogueGetsSizeAndRacialBonuses()
         {
-            var c = Make("halfling", "rogue", 1, str: 10, dex: 15, wis: 10);
+            // Scores are written by the player, racial adjustments included.
+            var c = Make("halfling", "rogue", 1, str: 8, dex: 17, wis: 10);
             var s = CharacterCalculator.Calculate(c);
 
             Assert.That(s.Score(Ability.Dex), Is.EqualTo(17));
@@ -113,20 +110,6 @@ namespace DnD.Tests
             Assert.That(s.maxDexBonus, Is.EqualTo(1));
             Assert.That(s.ac.Total, Is.EqualTo(10 + 8 + 1));
             Assert.That(s.touchAc.Total, Is.EqualTo(11));
-        }
-
-        [Test]
-        public void MediumLoadSlowsAndPenalizes()
-        {
-            var c = Make("human", "rogue", 1, str: 10, dex: 18);
-            c.inventory.Add(new InventoryItem { name = "Rocks", weight = 50 });
-            var s = CharacterCalculator.Calculate(c);
-
-            Assert.That(s.load, Is.EqualTo(LoadCategory.Medium));
-            Assert.That(s.speed.Total, Is.EqualTo(20));
-            Assert.That(s.maxDexBonus, Is.EqualTo(3));
-            Assert.That(s.ac.Total, Is.EqualTo(13));
-            Assert.That(s.armorCheckPenalty, Is.EqualTo(-3));
         }
 
         [Test]
@@ -185,7 +168,6 @@ namespace DnD.Tests
             Equip(c, "Longsword");
             var s = CharacterCalculator.Calculate(c);
 
-            Assert.That(s.maxHp.Total, Is.EqualTo(10 + 3));
             Assert.That(s.initiative.Total, Is.EqualTo(4));
             Assert.That(Skill(s, "climb").Total, Is.EqualTo(3));
             Assert.That(Skill(s, "spot").Total, Is.EqualTo(2));
@@ -259,34 +241,68 @@ namespace DnD.Tests
         }
 
         [Test]
-        public void HitPointsWithConPenaltyNeverDropBelowOnePerLevel()
+        public void AbilityScoreIsCurrentPlusTemporary()
         {
-            var c = Make("human", "wizard", 2, con: 6);
+            var c = Make("human", "fighter", 1, str: 16);
+            c.abilityTemp[(int)Ability.Str] = 4;
             var s = CharacterCalculator.Calculate(c);
-            Assert.That(s.maxHp.Total, Is.EqualTo((4 - 2) + (3 - 2)));
+            Assert.That(s.Score(Ability.Str), Is.EqualTo(20));
+            Assert.That(s.Mod(Ability.Str), Is.EqualTo(5));
+            Assert.That(s.meleeAttack.Total, Is.EqualTo(1 + 5));
 
-            c.abilityBase[(int)Ability.Con] = 3;
+            c.abilityTemp[(int)Ability.Str] = -4;
             s = CharacterCalculator.Calculate(c);
-            Assert.That(s.maxHp.Total, Is.EqualTo(2));
+            Assert.That(s.Score(Ability.Str), Is.EqualTo(12));
+            Assert.That(s.Mod(Ability.Str), Is.EqualTo(1));
         }
 
         [Test]
-        public void RolledHitPointsOverrideAverage()
+        public void HitPointsAreWhatThePlayerWrites()
         {
-            var c = Make("human", "fighter", 3, con: 14);
-            c.hitDiceRolledTotal = 10 + 7 + 3;
+            var c = Make("human", "fighter", 3, con: 18);
+            c.maxHp = 31;
+            c.currentHp = 20;
+            c.temporaryHp = 5;
+            c.feats.Add(new FeatEntry("toughness"));
             var s = CharacterCalculator.Calculate(c);
-            Assert.That(s.maxHp.Total, Is.EqualTo(20 + 6));
+            Assert.That(s.MaxHp, Is.EqualTo(31), "nothing is added on top of the written value");
+            Assert.That(s.CurrentHp, Is.EqualTo(25));
         }
 
         [Test]
-        public void CurrentHitPoints()
+        public void ArmorStillSlowsButCarriedGearDoesNot()
         {
-            var c = Make("human", "fighter", 1, con: 10);
-            c.damageTaken = 4;
-            c.temporaryHp = 2;
+            var c = Make("human", "rogue", 1, str: 6, dex: 18);
+            for (int i = 0; i < 20; i++) c.inventory.Add(new InventoryItem { name = "Rock" });
             var s = CharacterCalculator.Calculate(c);
-            Assert.That(s.CurrentHp, Is.EqualTo(10 - 4 + 2));
+            Assert.That(s.speed.Total, Is.EqualTo(30));
+            Assert.That(s.ac.Total, Is.EqualTo(14));
+            Assert.That(s.armorCheckPenalty, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void OldSavesKeepTheirCalculatedScoresAndHitPoints()
+        {
+            // A schema 1 save: base scores, racial adjustments and level increases were added up by the app.
+            var c = new Character
+            {
+                schemaVersion = 1,
+                raceId = "dwarf",
+                abilityBase = new[] { 15, 12, 14, 10, 12, 10 },
+                abilityIncreases = new[] { 1, 0, 0, 0, 0, 0 },
+                damageTaken = 5,
+            };
+            c.classes.Add(new ClassLevel("fighter", 4));
+            c.feats.Add(new FeatEntry("toughness"));
+            var s = CharacterCalculator.Calculate(c);
+
+            Assert.That(c.abilityScores, Is.EqualTo(new[] { 16, 12, 16, 10, 12, 8 }), "dwarf: +2 Con, -2 Cha");
+            // 10 + 3 x 6 (average d10) + 4 x Con 3 + 3 Toughness
+            Assert.That(c.maxHp, Is.EqualTo(10 + 18 + 12 + 3));
+            Assert.That(c.currentHp, Is.EqualTo(43 - 5));
+            Assert.That(s.MaxHp, Is.EqualTo(43));
+            Assert.That(c.schemaVersion, Is.EqualTo(Character.CurrentSchemaVersion));
+            Assert.That(c.abilityBase, Is.Null);
         }
 
         [Test]
@@ -353,18 +369,16 @@ namespace DnD.Tests
         {
             var c = Make("human", "fighter", 1);
             c.skills.Add(new SkillRank("climb", 6));
-            c.abilityIncreases[0] = 1;
             var s = CharacterCalculator.Calculate(c);
             Assert.That(s.warnings, Has.Some.Contains("Climb"));
-            Assert.That(s.warnings, Has.Some.Contains("ability increases"));
         }
 
         [Test]
         public void EnsureValidRepairsMissingData()
         {
-            var c = new Character { abilityBase = null, skills = null, money = null, inventory = null };
+            var c = new Character { abilityScores = null, abilityTemp = null, skills = null, money = null, inventory = null };
             c.EnsureValid();
-            Assert.That(c.abilityBase, Is.EqualTo(new[] { 10, 10, 10, 10, 10, 10 }));
+            Assert.That(c.abilityScores, Is.EqualTo(new[] { 10, 10, 10, 10, 10, 10 }));
             Assert.That(c.skills, Is.Not.Null);
             Assert.That(c.money, Is.Not.Null);
             Assert.DoesNotThrow(() => CharacterCalculator.Calculate(c));

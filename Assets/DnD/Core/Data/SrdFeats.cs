@@ -31,7 +31,7 @@ namespace DnD.Core
         const string IC = "Item Creation";
 
         // Feats with numeric effects the calculator applies automatically:
-        // skill feats, Toughness, Improved Initiative, the save feats, Skill Focus, Dodge,
+        // skill feats, Improved Initiative, the save feats, Skill Focus, Dodge,
         // Weapon Focus / Specialization (per weapon) and Weapon Finesse.
         static List<FeatDef> featsCache;
 
@@ -144,8 +144,7 @@ namespace DnD.Core
             SkillPair("stealthy", "Stealthy", "hide", "move_silently"),
             F("still_spell", "Still Spell", M, "", "Cast without somatic components. +1 spell level."),
             F("stunning_fist", "Stunning Fist", Fi, "Dex 13, Wis 13, Improved Unarmed Strike, base attack +8", "Stun a foe with an unarmed attack."),
-            F("toughness", "Toughness", G, "", "+3 hit points.", FeatParameter.None,
-                new Modifier(Targets.HP, BonusType.Untyped, 3, "Toughness")),
+            F("toughness", "Toughness", G, "", "+3 hit points (include them in your max HP)."),
             F("tower_shield_proficiency", "Tower Shield Proficiency", G, "Shield Proficiency", "Use a tower shield without attack penalties."),
             F("track", "Track", G, "", "Use Survival to follow tracks."),
             F("trample", "Trample", Fi, "Ride 1 rank, Mounted Combat", "Mounted overrun can't be avoided; mount gets a hoof attack."),

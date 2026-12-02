@@ -64,11 +64,9 @@ namespace DnD.App
 
             var row = Ui.Row("field-row").Into(body);
             Ui.IntField("Qty", item.quantity, v => item.quantity = v).Into(row);
-            Ui.FloatField("Weight (lb)", item.weight, v => item.weight = Math.Max(0, v)).Into(row);
-            Ui.FloatField("Cost (gp)", item.costGp, v => item.costGp = Math.Max(0, v)).Into(body);
+            Ui.FloatField("Cost (gp)", item.costGp, v => item.costGp = Math.Max(0, v)).Into(row);
 
             if (GearTab.CanEquip(item)) Ui.Toggle("Equipped (worn or wielded)", item.equipped, v => item.equipped = v).Into(body);
-            Ui.Toggle("Carried (counts toward load)", item.carried, v => item.carried = v).Into(body);
 
             if (item.kind == ItemKind.Weapon) WeaponFields(body, item);
             if (item.kind == ItemKind.Armor || item.kind == ItemKind.Shield) ArmorFields(body, item);

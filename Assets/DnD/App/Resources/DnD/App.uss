@@ -556,6 +556,18 @@
     -unity-font-style: bold;
 }
 
+.ability-temp {
+    align-self: center;
+    margin-top: 2px;
+    font-size: 12px;
+    -unity-font-style: italic;
+    color: var(--crimson);
+}
+
+.ability-has-temp > .stat-value {
+    color: var(--crimson);
+}
+
 /* ------------------------------------------------------------ character list */
 
 .char-card {
@@ -945,29 +957,6 @@
     margin: 6px 4px;
 }
 
-.load-track {
-    height: 12px;
-    margin-bottom: 6px;
-    border-width: 1px;
-    border-color: var(--line);
-    border-radius: 6px;
-    background-color: #e6d4ac;
-    overflow: hidden;
-}
-
-.load-fill {
-    height: 100%;
-    background-color: #5b7f34;
-}
-
-.load-fill.load-medium {
-    background-color: #b8862b;
-}
-
-.load-fill.load-heavy {
-    background-color: var(--crimson);
-}
-
 .equip-toggle,
 .effect-toggle {
     margin: 0 8px 0 0;
@@ -980,12 +969,6 @@
 
 .equip-spacer {
     width: 32px;
-}
-
-.item-weight {
-    margin-left: 8px;
-    font-size: 14px;
-    color: var(--ink-soft);
 }
 
 /* ------------------------------------------------------------ spells */
@@ -1043,7 +1026,8 @@
 }
 
 .ability-edit-caption {
-    width: 120px;
+    width: 86px;
+    margin: 0 3px;
     font-size: 11px;
     color: var(--ink-soft);
     -unity-text-align: middle-center;
@@ -1065,19 +1049,17 @@
     color: var(--crimson);
 }
 
-.ability-edit-row > .stepper {
-    width: 120px;
-    justify-content: center;
+.ability-edit-row > .ability-edit-field {
+    width: 86px;
+    margin: 2px 3px;
 }
 
-.ability-edit-row .stepper-btn {
-    min-width: 34px;
-    min-height: 34px;
-    border-radius: 17px;
+.ability-edit-row > .ability-edit-field > .unity-base-text-field__input {
+    -unity-text-align: middle-center;
 }
 
-.ability-edit-row .stepper-value {
-    min-width: 30px;
+.ability-edit-row > .ability-edit-field > .unity-base-field__label {
+    display: none;
 }
 
 /* ------------------------------------------------------------ form fields: written on ink lines */
