@@ -1,0 +1,17 @@
+{
+    "name": "DnD.App",
+    "rootNamespace": "DnD.App",
+    "references": [
+        "DnD.Core",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

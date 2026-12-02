@@ -18,7 +18,7 @@
   <ItemGroup>
     <Compile Include="Runner.cs" />
     <Compile Include="../../Assets/DnD/Core/**/*.cs" LinkBase="Core" />
-    <Compile Include="../../Assets/DnD/Tests/Editor/**/*.cs" LinkBase="Tests" />
+    <Compile Include="../../Assets/DnD/Tests/Editor/**/*.cs" Exclude="../../Assets/DnD/Tests/Editor/App/**" LinkBase="Tests" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="../../Library/PackageCache/com.unity.ext.nunit@*/net40/unity-custom/nunit.framework.dll" />

@@ -37,6 +37,12 @@ namespace DnD.Core
             return null;
         }
 
+        public static GearDef FindGear(string name)
+        {
+            foreach (var g in Gear) if (string.Equals(g.name, name, StringComparison.OrdinalIgnoreCase)) return g;
+            return null;
+        }
+
         public static ArmorDef FindArmor(string name)
         {
             foreach (var a in Armors) if (string.Equals(a.name, name, StringComparison.OrdinalIgnoreCase)) return a;

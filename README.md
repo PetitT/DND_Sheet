@@ -1,0 +1,44 @@
+# D&D 3.5 Characters
+
+A mobile (Android-first) character manager for Dungeons & Dragons 3.5, built with Unity 6.3 and UI Toolkit.
+
+- Keep several characters and switch between them.
+- Abilities, classes and levels (multiclass and custom/prestige classes), skills, feats, equipment, money, spells per day.
+- Numbers are calculated from SRD rules: ability modifiers, HP, AC / touch / flat-footed, saves, BAB and iterative attacks,
+  weapon attack and damage lines, skill totals (ranks, armor check penalty, synergies, racial and feat bonuses),
+  carrying capacity and speed, spell slots with bonus spells and save DCs.
+- 3.5 bonus stacking: same-type bonuses don't stack, except dodge, circumstance and untyped; penalties always stack.
+- Tap any number to see how it's built.
+- Effects (Bless, Mage Armor, ability damage...) and magic items (Ring of protection, Cloak of resistance...) as toggleable modifiers.
+- Saved on the device as JSON (autosave). Export/import through the clipboard.
+
+Rules content comes from the D&D 3.5 System Reference Document (Open Game License). Non-SRD content can be entered
+as custom feats, classes, items and effects.
+
+## Project layout
+
+| Path | What |
+|---|---|
+| `Assets/DnD/Core` | Rules engine: character model, SRD data, calculator. No Unity dependency (`noEngineReferences`). |
+| `Assets/DnD/App` | Unity app: storage, UI Toolkit screens (built in C#), theme and stylesheet in `Resources/DnD`. |
+| `Assets/DnD/Editor` | Menu **D&D**: apply player settings (portrait, windowed 480x900 on Windows), build the Windows player. |
+| `Assets/DnD/Tests/Editor` | NUnit tests (Unity Test Runner, EditMode). |
+| `Tools/CoreTests` | Runs the rules tests without Unity: `dotnet run` in that folder. |
+| `Tools/CompileCheck` | Compiles all app code against the Unity 6.3 DLLs: `dotnet build` in that folder. |
+
+The app starts itself in any scene (`AppBootstrap`), so there is nothing to wire up in the scene.
+
+## Running
+
+- **Editor:** open the project in Unity 6000.3.22f1, press Play. Use the Game view's Simulator (or a portrait
+  resolution like 1080x2400) to see the phone layout. The Escape key acts as the Android back button.
+- **Windows:** menu **D&D > Build Windows Player** builds to `Builds/Windows/DND.exe`.
+- **Android:** install the Android Build Support module for 6000.3.22f1 in Unity Hub, switch the platform to
+  Android in Build Profiles, and build. Run **D&D > Apply App Player Settings** first to lock portrait orientation.
+
+Characters are stored in `Application.persistentDataPath/characters` (deleted ones go to `characters/trash`).
+
+## Screenshot tour
+
+`DND.exe -dndTour <folder>` creates the example characters in a throwaway data folder, opens every screen,
+saves a PNG of each into `<folder>` and quits. Handy for checking layout changes.

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Compiles all D&D app code (Core + App + Tests) against the Unity 6.3 engine DLLs,
+    to catch compile errors without switching to the Unity Editor:
+        dotnet build   (from Tools/CompileCheck)
+    Set UnityEditorDir if Unity is installed somewhere else.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DefineConstants>UNITY_INCLUDE_TESTS;UNITY_EDITOR</DefineConstants>
+    <UnityEditorDir Condition="'$(UnityEditorDir)' == ''">C:\Program Files\Unity\Hub\Editor\6000.3.22f1\Editor</UnityEditorDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/DnD/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(UnityEditorDir)\Data\Managed\UnityEngine\UnityEngine.*Module.dll" Private="false" />
+    <Reference Include="../../Library/ScriptAssemblies/Unity.InputSystem.dll" Private="false" />
+    <Reference Include="$(UnityEditorDir)\Data\Managed\UnityEngine\UnityEditor.CoreModule.dll" Private="false" />
+    <Reference Include="../../Library/PackageCache/com.unity.ext.nunit@*/net40/unity-custom/nunit.framework.dll" Private="false" />
+  </ItemGroup>
+</Project>
