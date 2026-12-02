@@ -75,7 +75,12 @@ namespace DnD.App
                 if (e.target == scrim) handle.Close();
             });
             var dialog = Ui.Div("dialog").Into(scrim);
-            if (!string.IsNullOrEmpty(title)) Ui.Text(title, "dialog-title").Into(dialog);
+            dialog.Add(new CornerFlourish());
+            if (!string.IsNullOrEmpty(title))
+            {
+                Ui.Text(title, "dialog-title").Into(dialog);
+                dialog.Add(new Divider());
+            }
             var scroll = new ScrollView(ScrollViewMode.Vertical).Cls("dialog-scroll").Into(dialog);
             scroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;

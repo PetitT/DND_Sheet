@@ -33,19 +33,36 @@ namespace DnD.App
 
         public static VisualElement Spacer() => Div("spacer");
 
-        /// <summary>A titled card. Content goes into the returned element.</summary>
+        /// <summary>A parchment card with corner flourishes.</summary>
+        public static VisualElement Card(VisualElement parent, params string[] classes)
+        {
+            var card = Div("card").Cls(classes).Into(parent);
+            card.Add(new CornerFlourish());
+            return card;
+        }
+
+        /// <summary>A titled card with an ornamental divider under the title. Content goes into the returned element.</summary>
         public static VisualElement Section(VisualElement parent, string title, string subtitle = null, Button action = null)
         {
-            var card = Div("card").Into(parent);
+            var card = Card(parent);
             if (title != null)
             {
                 var header = Row("card-header").Into(card);
-                Text(title, "card-title").Into(header);
-                if (!string.IsNullOrEmpty(subtitle)) Text(subtitle, "card-subtitle").Into(header);
-                header.Add(Spacer());
+                var titles = Div("card-titles").Into(header);
+                Text(title, "card-title").Into(titles);
+                if (!string.IsNullOrEmpty(subtitle)) Text(subtitle, "card-subtitle").Into(titles);
                 if (action != null) header.Add(action.Cls("btn-small"));
+                card.Add(new Divider());
             }
             return card;
+        }
+
+        /// <summary>A button showing only a drawn icon.</summary>
+        public static Button IconBtn(Icon.Kind kind, Action onClick, params string[] classes)
+        {
+            var b = new Button(onClick).Cls("btn", "btn-icon").Cls(classes);
+            b.Add(new Icon(kind));
+            return b;
         }
 
         public static TextField Field(string label, string value, Action<string> onCommit, bool multiline = false)

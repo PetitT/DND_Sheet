@@ -14,16 +14,22 @@ namespace DnD.App
             var sheet = s.S;
             var c = s.C;
 
-            var summary = Ui.Div("card").Into(root);
+            var summary = Ui.Card(root);
             var row = Ui.Row("stat-row").Into(summary);
             int left = sheet.skillPointsTotal - (int)Math.Ceiling(sheet.skillPointsSpent);
             row.Add(Ui.StatBox("Points left", left.ToString(), null, left < 0 ? "stat-bad" : left > 0 ? "stat-accent" : null));
             row.Add(Ui.StatBox("Spent", $"{sheet.skillPointsSpent:0.#} / {sheet.skillPointsTotal}", null));
             row.Add(Ui.StatBox("Max ranks", $"{sheet.maxClassSkillRanks} / {sheet.maxCrossClassRanks:0.#}", null));
-            Ui.Text("● class skill (1 point per rank)   ○ cross-class (2 points per rank, max half). Tap a skill to see its bonuses.", "hint").Into(summary);
+            var legend = Ui.Row("skill-legend").Into(summary);
+            Ui.Div("class-mark", "class-mark-on").Into(legend);
+            Ui.Text("class skill: 1 point per rank", "hint").Into(legend);
+            legend = Ui.Row("skill-legend").Into(summary);
+            Ui.Div("class-mark").Into(legend);
+            Ui.Text("cross-class: 2 points per rank, max half", "hint").Into(legend);
+            Ui.Text("Tap a skill to see its bonuses.", "hint").Into(summary);
             Ui.Toggle("Only skills with ranks", onlyWithRanks, v => { onlyWithRanks = v; s.Changed(); }).Into(summary);
 
-            var list = Ui.Div("card", "skill-list").Into(root);
+            var list = Ui.Card(root, "skill-list");
             foreach (var r in sheet.skills)
             {
                 if (onlyWithRanks && r.ranks <= 0) continue;
@@ -54,8 +60,9 @@ namespace DnD.App
             row.EnableInClassList("skill-unusable", !r.usable);
 
             var info = Ui.Div("skill-info", "tappable").Into(row);
-            string mark = r.classSkill ? "● " : "○ ";
-            Ui.Text(mark + r.DisplayName, "skill-name").Into(info);
+            var nameRow = Ui.Row().Into(info);
+            Ui.Div("class-mark").Into(nameRow).EnableInClassList("class-mark-on", r.classSkill);
+            Ui.Text(r.DisplayName, "skill-name").Into(nameRow);
             string detail = r.def.ability == Ability.None ? "no ability" : r.def.ability.ToString().ToUpperInvariant();
             if (r.def.trainedOnly) detail += "  ·  trained only";
             if (r.def.armorCheck > 0) detail += "  ·  armor penalty";

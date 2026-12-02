@@ -28,6 +28,18 @@ as custom feats, classes, items and effects.
 
 The app starts itself in any scene (`AppBootstrap`), so there is nothing to wire up in the scene.
 
+## Look and art
+
+Parchment-sheet theme: paper cards with ink borders, crimson and gold accents, leather top and tab bars.
+
+- Fonts: [Cinzel](https://github.com/NDISCOVER/Cinzel) (titles, labels, numbers) and
+  [Crimson Pro](https://github.com/Fonthausen/CrimsonPro) (body), both from Google Fonts under the SIL Open Font
+  License (`Assets/DnD/App/Fonts/OFL-*.txt`).
+- Paper and leather textures are generated procedurally: **D&D > Generate Art (fonts + textures)** rebuilds them
+  and the font assets.
+- Ornaments, the d20 level badge and the tab icons are drawn in code with Painter2D (`App/UI/Art.cs`); their colors
+  come from `App.uss` (`color` for strokes, `--fill` for fills).
+
 ## Running
 
 - **Editor:** open the project in Unity 6000.3.22f1, press Play. Use the Game view's Simulator (or a portrait

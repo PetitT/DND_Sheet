@@ -13,7 +13,7 @@ namespace DnD.App
             var sheet = s.S;
             var c = s.C;
 
-            var summary = Ui.Div("card").Into(root);
+            var summary = Ui.Card(root);
             var row = Ui.Row("stat-row").Into(summary);
             int left = sheet.featsAvailable - sheet.featsTaken;
             row.Add(Ui.StatBox("Feats", $"{sheet.featsTaken} / {sheet.featsAvailable}", null, left < 0 ? "stat-bad" : left > 0 ? "stat-accent" : null));

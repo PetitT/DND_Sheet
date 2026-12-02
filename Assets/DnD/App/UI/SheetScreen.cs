@@ -35,7 +35,7 @@ namespace DnD.App
 
             root = Ui.Div("screen");
             var bar = Ui.Row("top-bar").Into(root);
-            Ui.Btn("<", app.Back, "btn-icon", "back-btn").Into(bar);
+            Ui.IconBtn(Icon.Kind.Back, app.Back, "back-btn").Into(bar);
             var titles = Ui.Div("top-titles").Into(bar);
             title = Ui.Text("", "top-title").Into(titles);
             subtitle = Ui.Text("", "top-subtitle").Into(titles);
@@ -48,12 +48,25 @@ namespace DnD.App
             foreach (Tab t in Enum.GetValues(typeof(Tab)))
             {
                 var t1 = t;
-                tabButtons[t] = Ui.Btn(t.ToString(), () => SelectTab(t1, resetScroll: true), "tab").Into(tabBar);
+                var button = new Button(() => SelectTab(t1, resetScroll: true)).Cls("tab").Into(tabBar);
+                button.Add(new Icon(TabIcon(t)));
+                Ui.Text(t.ToString(), "tab-label").Into(button);
+                tabButtons[t] = button;
             }
 
             tab = lastTab;
             Rebuild();
         }
+
+        static Icon.Kind TabIcon(Tab t) => t switch
+        {
+            Tab.Stats => Icon.Kind.Shield,
+            Tab.Skills => Icon.Kind.Scroll,
+            Tab.Feats => Icon.Kind.Star,
+            Tab.Gear => Icon.Kind.Sword,
+            Tab.Spells => Icon.Kind.Sparkle,
+            _ => Icon.Kind.Book,
+        };
 
         public bool Back()
         {

@@ -1,32 +1,71 @@
+/* D&D 3.5 character sheet theme: parchment pages, ink, crimson and gold, in a leather binding.
+   Fonts: Crimson Pro (body) and Cinzel (titles, labels, numbers), both SIL Open Font License. */
+
 :root {
-    --bg: #141218;
-    --surface: #201c26;
-    --surface-2: #2b2632;
-    --surface-3: #37303f;
-    --border: #423a4b;
-    --text: #efe9f4;
-    --text-dim: #a69fb0;
-    --accent: #b8322a;
-    --accent-pressed: #962820;
-    --gold: #e0b252;
-    --good: #4fae7b;
-    --bad: #e0574c;
-    --warn-bg: #3b2c14;
-    --radius: 12px;
+    --page-tint: #d4bc8e;
+    --paper-inset: #fbf5e6;
+    --ink: #2a1a10;
+    --ink-soft: #6a5039;
+    --line: #9c7b55;
+    --line-soft: rgba(106, 80, 57, 0.28);
+    --crimson: #8e1c14;
+    --crimson-dark: #5c0f09;
+    --gold: #a07a2c;
+    --gold-bright: #e3c275;
+    --leather-text: #ecdcb8;
+    --good: #2f6a3a;
+    --bad: #a3271c;
     --space: 12px;
-    font-size: 15px;
-    color: var(--text);
+    -unity-font-definition: url("project://database/Assets/DnD/App/Fonts/CrimsonProSDF.asset");
+    font-size: 17px;
+    color: var(--ink);
+}
+
+/* Titles, labels and numbers use Cinzel. */
+.top-title,
+.card-title,
+.dialog-title,
+.tab-label,
+.stat-caption,
+.stat-value,
+.btn,
+.empty-title,
+.char-name,
+.hp-current,
+.hp-max,
+.level-badge-caption,
+.d20-number,
+.explain-heading,
+.explain-value,
+.labeled-caption,
+.attack-bonus,
+.skill-total,
+.slot-level,
+.feat-type,
+.xp-next,
+.ability-edit-caption,
+.ability-edit-total-caption,
+.field > .unity-base-field__label {
+    -unity-font-definition: url("project://database/Assets/DnD/App/Fonts/CinzelSDF.asset");
 }
 
 /* ------------------------------------------------------------ layout */
 
 .app {
     flex-grow: 1;
-    background-color: var(--bg);
+    background-color: #d9c49b;
+    background-image: url("project://database/Assets/DnD/App/Art/parchment.png");
+    -unity-background-image-tint-color: var(--page-tint);
+    background-size: 512px 512px;
+    background-repeat: repeat;
 }
 
 .app.landscape {
     align-items: center;
+    background-color: #2c1a10;
+    background-image: url("project://database/Assets/DnD/App/Art/leather.png");
+    -unity-background-image-tint-color: #ffffff;
+    background-size: 256px 256px;
 }
 
 .screen-host {
@@ -37,6 +76,10 @@
 
 .app.landscape > .screen-host {
     max-width: 560px;
+    background-image: url("project://database/Assets/DnD/App/Art/parchment.png");
+    -unity-background-image-tint-color: var(--page-tint);
+    background-size: 512px 512px;
+    background-repeat: repeat;
 }
 
 /* Pinned to the host so a long scroll view can never push the top bar or tab bar off screen. */
@@ -68,7 +111,7 @@
 }
 
 .list-content {
-    padding: var(--space) var(--space) 96px var(--space);
+    padding: var(--space) var(--space) 100px var(--space);
 }
 
 .sheet-content {
@@ -89,84 +132,119 @@
 }
 
 .tappable:active {
-    background-color: var(--surface-3);
+    background-color: rgba(142, 28, 20, 0.08);
 }
 
-/* ------------------------------------------------------------ top bar & tabs */
+/* ------------------------------------------------------------ leather bars */
 
 .top-bar {
     flex-direction: row;
     align-items: center;
-    min-height: 56px;
+    min-height: 58px;
     padding: 4px var(--space);
-    background-color: var(--surface);
-    border-bottom-width: 1px;
-    border-bottom-color: var(--border);
+    background-color: #3a2216;
+    background-image: url("project://database/Assets/DnD/App/Art/leather.png");
+    background-size: 256px 256px;
+    background-repeat: repeat;
+    border-bottom-width: 3px;
+    border-bottom-color: var(--gold);
 }
 
 .top-titles {
     flex-grow: 1;
     flex-shrink: 1;
-    margin-left: 4px;
+    margin-left: 2px;
 }
 
 .top-title {
-    font-size: 21px;
+    font-size: 22px;
+    color: var(--gold-bright);
     -unity-font-style: bold;
 }
 
 .top-subtitle {
-    font-size: 13px;
-    color: var(--text-dim);
+    font-size: 14px;
+    color: var(--leather-text);
     white-space: normal;
+}
+
+.top-bar > .btn-flat,
+.top-bar > .back-btn {
+    color: var(--gold-bright);
 }
 
 .tab-bar {
     flex-direction: row;
-    background-color: var(--surface);
-    border-top-width: 1px;
-    border-top-color: var(--border);
-    padding: 4px 2px;
+    padding: 5px 3px;
+    background-color: #3a2216;
+    background-image: url("project://database/Assets/DnD/App/Art/leather.png");
+    background-size: 256px 256px;
+    background-repeat: repeat;
+    border-top-width: 3px;
+    border-top-color: var(--gold);
 }
 
 .tab {
     flex-grow: 1;
     flex-basis: 0;
-    min-height: 48px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
     margin: 0 2px;
-    padding: 0;
-    font-size: 13px;
+    padding: 4px 0;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 6px;
     background-color: rgba(0, 0, 0, 0);
-    color: var(--text-dim);
-    border-radius: 8px;
+    color: var(--leather-text);
 }
 
 .tab.tab-selected {
-    color: var(--gold);
-    background-color: var(--surface-2);
+    background-color: var(--crimson);
+    border-color: var(--gold);
+    color: var(--gold-bright);
+}
+
+.tab-label {
+    font-size: 10px;
+    -unity-font-style: bold;
+    margin-top: 2px;
+}
+
+.icon {
+    width: 22px;
+    height: 22px;
+    --stroke: 1.6;
+}
+
+.tab > .icon {
+    width: 20px;
+    height: 20px;
 }
 
 /* ------------------------------------------------------------ buttons */
 
 .btn {
     margin: 0;
-    padding: 10px 16px;
+    padding: 8px 14px;
     min-height: 44px;
-    border-width: 0;
-    border-radius: 10px;
-    background-color: var(--surface-2);
-    color: var(--text);
-    font-size: 15px;
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: 6px;
+    background-color: #ecdcb6;
+    color: var(--ink);
+    font-size: 13px;
     -unity-font-style: bold;
     transition-duration: 0.12s;
 }
 
 .btn:hover {
-    background-color: var(--surface-3);
+    background-color: #e4d0a4;
 }
 
 .btn:active {
-    background-color: var(--border);
+    background-color: #d9c08c;
 }
 
 .btn:disabled {
@@ -174,56 +252,70 @@
 }
 
 .btn-primary {
-    background-color: var(--accent);
-    color: #ffffff;
+    background-color: var(--crimson);
+    border-color: var(--crimson-dark);
+    color: #f8e8c4;
 }
 
 .btn-primary:hover {
-    background-color: var(--accent);
+    background-color: var(--crimson);
 }
 
 .btn-primary:active {
-    background-color: var(--accent-pressed);
+    background-color: var(--crimson-dark);
 }
 
 .btn-danger {
-    background-color: #5a1e1a;
-    color: #ffd9d5;
+    background-color: #6e1b14;
+    border-color: var(--crimson-dark);
+    color: #f6dccb;
 }
 
 .btn-good {
-    background-color: #1d4a33;
-    color: #d6f5e4;
     margin-top: 8px;
+    background-color: #2f5e36;
+    border-color: #1d3d22;
+    color: #e8f2dc;
+}
+
+.btn-flat,
+.btn-danger-flat,
+.btn-icon {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
 }
 
 .btn-flat {
-    background-color: rgba(0, 0, 0, 0);
-    color: var(--gold);
+    color: var(--crimson);
 }
 
 .btn-danger-flat {
-    background-color: rgba(0, 0, 0, 0);
     color: var(--bad);
+}
+
+.btn-flat:hover,
+.btn-danger-flat:hover,
+.btn-icon:hover {
+    background-color: rgba(0, 0, 0, 0);
 }
 
 .btn-small {
     min-height: 34px;
-    padding: 6px 12px;
-    font-size: 14px;
+    padding: 4px 12px;
+    font-size: 12px;
 }
 
 .btn-icon {
     min-width: 44px;
-    padding: 0 8px;
-    background-color: rgba(0, 0, 0, 0);
-    color: var(--text-dim);
-    font-size: 20px;
+    padding: 0 6px;
+    color: var(--ink-soft);
+    align-items: center;
+    justify-content: center;
 }
 
-.back-btn {
-    font-size: 24px;
-    color: var(--text);
+.btn-icon > .icon {
+    width: 24px;
+    height: 24px;
 }
 
 .fab {
@@ -232,15 +324,20 @@
     bottom: 20px;
     min-height: 52px;
     padding: 0 22px;
+    border-width: 2px;
+    border-color: var(--gold);
     border-radius: 26px;
+    font-size: 14px;
 }
 
 .chip {
     margin: 4px 8px 4px 0;
     min-height: 38px;
     border-width: 1px;
-    border-color: var(--border);
+    border-color: var(--line);
     border-radius: 19px;
+    background-color: rgba(255, 250, 235, 0.4);
+    font-size: 12px;
 }
 
 .chip-row,
@@ -251,9 +348,11 @@
 }
 
 .menu-item {
+    -unity-font-definition: url("project://database/Assets/DnD/App/Fonts/CrimsonProSDF.asset");
     -unity-text-align: middle-left;
-    color: var(--text);
     -unity-font-style: normal;
+    font-size: 17px;
+    color: var(--ink);
 }
 
 .menu-danger {
@@ -263,57 +362,85 @@
 /* ------------------------------------------------------------ cards */
 
 .card {
-    background-color: var(--surface);
-    border-radius: var(--radius);
-    padding: var(--space);
     margin-bottom: var(--space);
+    padding: 14px;
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: 3px;
+    background-color: #f5ead0;
+    background-image: url("project://database/Assets/DnD/App/Art/parchment.png");
+    background-size: 512px 512px;
+    background-repeat: repeat;
+}
+
+.corner-flourish {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    color: var(--gold);
+    --stroke: 1.3;
 }
 
 .card-header {
-    margin-bottom: 8px;
     min-height: 34px;
+}
+
+.card-titles {
+    flex-grow: 1;
+    flex-shrink: 1;
 }
 
 .card-title {
     font-size: 17px;
     -unity-font-style: bold;
-    color: var(--gold);
+    color: var(--crimson);
 }
 
 .card-subtitle {
-    margin-left: 8px;
-    font-size: 13px;
-    color: var(--text-dim);
-    flex-shrink: 1;
+    font-size: 14px;
+    -unity-font-style: italic;
+    color: var(--ink-soft);
     white-space: normal;
+}
+
+.divider {
+    height: 12px;
+    margin: 4px 0 10px 0;
+    color: var(--line);
+    --stroke: 1;
 }
 
 .hint {
-    font-size: 13px;
-    color: var(--text-dim);
-    white-space: normal;
     margin: 4px 0;
+    font-size: 15px;
+    -unity-font-style: italic;
+    color: var(--ink-soft);
+    white-space: normal;
 }
 
 .bullet {
-    white-space: normal;
     margin: 3px 0;
+    white-space: normal;
 }
 
 .warning-card {
-    background-color: var(--warn-bg);
+    border-left-width: 5px;
+    border-left-color: var(--crimson);
+    -unity-background-image-tint-color: #f3d3a8;
 }
 
 .warning-text {
-    color: var(--gold);
-    white-space: normal;
     margin: 2px 0;
+    color: var(--crimson-dark);
+    white-space: normal;
 }
 
 .good-text {
+    margin: 6px 0;
     color: var(--good);
     white-space: normal;
-    margin: 6px 0;
 }
 
 .empty-state {
@@ -322,13 +449,14 @@
 }
 
 .empty-title {
-    font-size: 20px;
-    -unity-font-style: bold;
     margin-bottom: 8px;
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: var(--crimson);
 }
 
 .empty-text {
-    color: var(--text-dim);
+    color: var(--ink-soft);
     white-space: normal;
     -unity-text-align: middle-center;
 }
@@ -337,7 +465,7 @@
     margin-top: 16px;
 }
 
-/* ------------------------------------------------------------ stat boxes */
+/* ------------------------------------------------------------ stat boxes (printed-sheet style) */
 
 .stat-row {
     flex-direction: row;
@@ -347,16 +475,22 @@
 .stat-box {
     flex-grow: 1;
     flex-basis: 0;
-    align-items: center;
-    padding: 8px 4px;
     margin: 0 4px;
-    background-color: var(--surface-2);
-    border-radius: 10px;
+    padding-bottom: 6px;
+    border-width: 1px;
+    border-color: var(--ink);
+    border-radius: 3px;
+    background-color: var(--paper-inset);
+    overflow: hidden;
 }
 
 .stat-caption {
-    font-size: 12px;
-    color: var(--text-dim);
+    margin-bottom: 4px;
+    padding: 3px 2px;
+    background-color: var(--ink);
+    color: #f3e6c8;
+    font-size: 10px;
+    -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
 
@@ -367,8 +501,8 @@
 }
 
 .stat-primary > .stat-value {
-    color: var(--gold);
     font-size: 26px;
+    color: var(--crimson);
 }
 
 .stat-accent > .stat-value {
@@ -390,39 +524,56 @@
 }
 
 .ability-mod {
-    font-size: 14px;
-    color: var(--gold);
+    align-self: center;
+    margin-top: 2px;
+    padding: 0 10px;
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: 10px;
+    background-color: #efe0bd;
+    font-size: 15px;
+    -unity-font-style: bold;
 }
 
 /* ------------------------------------------------------------ character list */
 
 .char-card {
-    background-color: var(--surface);
-    border-radius: var(--radius);
-    padding: var(--space);
     margin-bottom: 10px;
+    padding: 14px;
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: 3px;
+    background-color: #f5ead0;
+    background-image: url("project://database/Assets/DnD/App/Art/parchment.png");
+    background-size: 512px 512px;
+    background-repeat: repeat;
 }
 
 .level-badge {
-    width: 52px;
-    height: 52px;
-    border-radius: 26px;
-    background-color: var(--accent);
     align-items: center;
-    justify-content: center;
     margin-right: var(--space);
 }
 
-.level-badge-value {
-    font-size: 20px;
+.d20 {
+    width: 52px;
+    height: 56px;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-bright);
+    --fill: #8e1c14;
+    --stroke: 2;
+}
+
+.d20-number {
+    margin-top: 4px;
+    font-size: 18px;
     -unity-font-style: bold;
-    color: #ffffff;
+    color: #fff4da;
 }
 
 .level-badge-caption {
-    font-size: 9px;
-    color: #ffd9d5;
-    margin-top: -4px;
+    font-size: 10px;
+    color: var(--ink-soft);
 }
 
 .char-info {
@@ -431,14 +582,18 @@
 }
 
 .char-name {
-    font-size: 18px;
+    font-size: 19px;
     -unity-font-style: bold;
 }
 
 .char-detail {
-    color: var(--text-dim);
-    font-size: 13px;
+    font-size: 15px;
+    color: var(--ink-soft);
     white-space: normal;
+}
+
+.more-btn {
+    color: var(--ink-soft);
 }
 
 .hp-mini {
@@ -446,32 +601,34 @@
 }
 
 .hp-track {
-    height: 6px;
     flex-grow: 1;
-    border-radius: 3px;
-    background-color: var(--surface-3);
+    height: 8px;
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: 4px;
+    background-color: #e6d4ac;
     overflow: hidden;
 }
 
 .hp-track-big {
-    height: 10px;
-    border-radius: 5px;
+    height: 12px;
     margin: 10px 0;
+    border-radius: 6px;
 }
 
 .hp-fill {
     height: 100%;
-    background-color: var(--good);
+    background-color: #5b7f34;
 }
 
 .hp-fill.hp-low {
-    background-color: var(--bad);
+    background-color: var(--crimson);
 }
 
 .hp-mini-text {
     margin-left: 8px;
-    font-size: 12px;
-    color: var(--text-dim);
+    font-size: 14px;
+    color: var(--ink-soft);
 }
 
 /* ------------------------------------------------------------ hit points */
@@ -484,28 +641,26 @@
     flex-direction: row;
     align-items: flex-end;
     padding: 4px;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 .hp-current {
-    font-size: 44px;
+    font-size: 46px;
     -unity-font-style: bold;
-    color: var(--good);
 }
 
 .hp-current.hp-low {
-    color: var(--bad);
+    color: var(--crimson);
 }
 
 .hp-max {
+    margin: 0 0 9px 6px;
     font-size: 20px;
-    color: var(--text-dim);
-    margin-left: 6px;
-    margin-bottom: 8px;
+    color: var(--ink-soft);
 }
 
 .hp-buttons {
-    min-width: 110px;
+    min-width: 116px;
 }
 
 .hp-quick {
@@ -517,8 +672,8 @@
 }
 
 .labeled-caption {
-    font-size: 12px;
-    color: var(--text-dim);
+    font-size: 11px;
+    color: var(--ink-soft);
 }
 
 /* ------------------------------------------------------------ steppers */
@@ -531,23 +686,24 @@
     min-width: 40px;
     min-height: 40px;
     padding: 0;
-    font-size: 20px;
     border-radius: 20px;
+    -unity-font-definition: url("project://database/Assets/DnD/App/Fonts/CrimsonProSDF.asset");
+    font-size: 22px;
 }
 
 .stepper-btn:disabled {
-    background-color: var(--surface-2);
-    color: var(--text-dim);
+    background-color: #ecdcb6;
+    color: var(--ink-soft);
 }
 
 .stepper-value {
     min-width: 40px;
-    font-size: 16px;
+    font-size: 18px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
 
-/* ------------------------------------------------------------ attacks & effects */
+/* ------------------------------------------------------------ rows: attacks, effects, items, spells, classes */
 
 .attack-row,
 .effect-row,
@@ -559,11 +715,11 @@
     align-items: center;
     padding: 8px 0;
     border-bottom-width: 1px;
-    border-bottom-color: var(--surface-2);
+    border-bottom-color: var(--line-soft);
 }
 
 .attack-row {
-    border-radius: 6px;
+    border-radius: 4px;
 }
 
 .attack-info,
@@ -574,19 +730,24 @@
 .class-info {
     flex-grow: 1;
     flex-shrink: 1;
-    border-radius: 6px;
     padding: 2px 4px;
+    border-radius: 4px;
 }
 
 .attack-name,
 .item-name,
 .spell-name,
 .class-name,
-.effect-name,
-.slot-level {
-    font-size: 16px;
+.effect-name {
+    font-size: 18px;
     -unity-font-style: bold;
     white-space: normal;
+}
+
+.slot-level {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: var(--crimson);
 }
 
 .attack-detail,
@@ -595,8 +756,8 @@
 .class-detail,
 .effect-detail,
 .slot-detail {
-    font-size: 13px;
-    color: var(--text-dim);
+    font-size: 14px;
+    color: var(--ink-soft);
     white-space: normal;
 }
 
@@ -606,13 +767,14 @@
 }
 
 .attack-bonus {
-    font-size: 18px;
+    font-size: 20px;
     -unity-font-style: bold;
-    color: var(--gold);
+    color: var(--crimson);
 }
 
 .attack-damage {
-    font-size: 14px;
+    font-size: 16px;
+    -unity-font-style: bold;
 }
 
 .effect-off {
@@ -623,16 +785,16 @@
 
 .explain-heading {
     margin: 12px 0 4px 0;
-    font-size: 13px;
+    font-size: 12px;
     -unity-font-style: bold;
-    color: var(--gold);
+    color: var(--crimson);
 }
 
 .explain-row {
     justify-content: space-between;
     padding: 6px 0;
     border-bottom-width: 1px;
-    border-bottom-color: var(--surface-3);
+    border-bottom-color: var(--line-soft);
 }
 
 .explain-label {
@@ -641,47 +803,72 @@
 }
 
 .explain-value {
-    -unity-font-style: bold;
     margin-left: 12px;
+    -unity-font-style: bold;
 }
 
 /* ------------------------------------------------------------ skills */
 
 .skill-list {
-    padding: 4px var(--space);
+    padding: 6px 14px;
+}
+
+.skill-legend {
+    flex-direction: row;
+    align-items: center;
+}
+
+.skill-legend > .hint {
+    margin-left: 8px;
+}
+
+.class-mark {
+    width: 8px;
+    height: 8px;
+    margin: 0 8px 0 2px;
+    border-width: 1.5px;
+    border-color: var(--ink-soft);
+    rotate: 45deg;
+}
+
+.class-mark.class-mark-on {
+    background-color: var(--crimson);
+    border-color: var(--crimson);
 }
 
 .skill-row {
     padding: 6px 0;
     border-bottom-width: 1px;
-    border-bottom-color: var(--surface-2);
+    border-bottom-color: var(--line-soft);
 }
 
 .skill-info {
     flex-grow: 1;
     flex-shrink: 1;
     padding: 2px 4px;
-    border-radius: 6px;
+    border-radius: 4px;
 }
 
 .skill-name {
-    font-size: 15px;
+    font-size: 17px;
     white-space: normal;
+    flex-shrink: 1;
 }
 
 .skill-detail {
-    font-size: 11px;
-    color: var(--text-dim);
+    margin-left: 18px;
+    font-size: 12px;
+    color: var(--ink-soft);
 }
 
 .skill-total {
     min-width: 52px;
     padding: 8px 0;
-    border-radius: 6px;
-    font-size: 19px;
+    border-radius: 4px;
+    font-size: 20px;
     -unity-font-style: bold;
     -unity-text-align: middle-right;
-    color: var(--gold);
+    color: var(--crimson);
 }
 
 .skill-unusable {
@@ -692,34 +879,34 @@
 
 .feat-row {
     padding: 8px 4px;
-    border-radius: 6px;
+    border-radius: 4px;
     border-bottom-width: 1px;
-    border-bottom-color: var(--surface-2);
+    border-bottom-color: var(--line-soft);
 }
 
 .feat-name {
-    font-size: 16px;
-    -unity-font-style: bold;
     flex-shrink: 1;
+    font-size: 18px;
+    -unity-font-style: bold;
     white-space: normal;
 }
 
 .feat-type {
-    font-size: 11px;
-    color: var(--text-dim);
     margin-left: 8px;
+    font-size: 10px;
+    color: var(--ink-soft);
 }
 
 .feat-benefit {
-    font-size: 13px;
-    color: var(--text-dim);
-    white-space: normal;
     margin-top: 2px;
+    font-size: 15px;
+    color: var(--ink-soft);
+    white-space: normal;
 }
 
 .feat-effects {
-    font-size: 13px;
-    color: var(--gold);
+    font-size: 15px;
+    color: var(--crimson);
     white-space: normal;
 }
 
@@ -730,37 +917,34 @@
     margin: 0 -4px;
 }
 
-.coin-field {
+.coin-row > .coin-field {
     flex-grow: 1;
     flex-basis: 0;
     flex-direction: column;
-    margin: 0 4px;
-}
-
-.coin-field > .unity-base-field__label {
-    min-width: 0;
-    -unity-text-align: middle-center;
+    margin: 6px 4px;
 }
 
 .load-track {
-    height: 10px;
-    border-radius: 5px;
-    background-color: var(--surface-3);
-    overflow: hidden;
+    height: 12px;
     margin-bottom: 6px;
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: 6px;
+    background-color: #e6d4ac;
+    overflow: hidden;
 }
 
 .load-fill {
     height: 100%;
-    background-color: var(--good);
+    background-color: #5b7f34;
 }
 
 .load-fill.load-medium {
-    background-color: var(--gold);
+    background-color: #b8862b;
 }
 
 .load-fill.load-heavy {
-    background-color: var(--bad);
+    background-color: var(--crimson);
 }
 
 .equip-toggle,
@@ -778,9 +962,9 @@
 }
 
 .item-weight {
-    font-size: 13px;
-    color: var(--text-dim);
     margin-left: 8px;
+    font-size: 14px;
+    color: var(--ink-soft);
 }
 
 /* ------------------------------------------------------------ spells */
@@ -794,26 +978,27 @@
 }
 
 .pip {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     margin: 3px;
-    border-radius: 13px;
     border-width: 2px;
     border-color: var(--gold);
-    background-color: var(--surface-2);
+    border-radius: 12px;
+    background-color: var(--crimson);
 }
 
 .pip.pip-used {
-    background-color: var(--surface-3);
-    border-color: var(--surface-3);
+    border-color: var(--line);
+    background-color: rgba(0, 0, 0, 0);
+    opacity: 0.6;
 }
 
 .slot-left {
     min-width: 52px;
-    font-size: 13px;
-    color: var(--text-dim);
-    -unity-text-align: middle-right;
     margin: 0 8px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    -unity-text-align: middle-right;
 }
 
 /* ------------------------------------------------------------ bio */
@@ -833,13 +1018,13 @@
 .ability-edit-name {
     flex-grow: 1;
     flex-shrink: 1;
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .ability-edit-caption {
     width: 120px;
-    font-size: 12px;
-    color: var(--text-dim);
+    font-size: 11px;
+    color: var(--ink-soft);
     -unity-text-align: middle-center;
 }
 
@@ -850,13 +1035,13 @@
 }
 
 .ability-edit-total-caption {
-    font-size: 12px;
-    color: var(--text-dim);
+    font-size: 11px;
+    color: var(--ink-soft);
 }
 
 .ability-edit-total {
     -unity-font-style: bold;
-    color: var(--gold);
+    color: var(--crimson);
 }
 
 .ability-edit-row > .stepper {
@@ -874,7 +1059,7 @@
     min-width: 30px;
 }
 
-/* ------------------------------------------------------------ form fields */
+/* ------------------------------------------------------------ form fields: written on ink lines */
 
 .field {
     margin: 6px 0;
@@ -886,8 +1071,9 @@
     margin-left: 0;
     padding-left: 0;
     flex-shrink: 0;
-    color: var(--text-dim);
-    font-size: 13px;
+    color: var(--ink-soft);
+    font-size: 11px;
+    -unity-font-style: bold;
     -unity-text-align: middle-left;
     white-space: normal;
 }
@@ -898,22 +1084,24 @@
     flex-shrink: 1;
     min-height: 40px;
     margin: 0;
-    padding: 0 10px;
-    border-width: 1px;
-    border-radius: 8px;
-    border-color: var(--border);
-    background-color: var(--surface-2);
-    color: var(--text);
-    font-size: 15px;
+    padding: 0 8px;
+    border-width: 0 0 1px 0;
+    border-radius: 0;
+    border-color: var(--ink-soft);
+    background-color: rgba(255, 250, 235, 0.55);
+    color: var(--ink);
+    font-size: 17px;
 }
 
 .field:focus > .unity-base-text-field__input {
-    border-color: var(--gold);
+    border-bottom-color: var(--crimson);
 }
 
 .field-multiline > .unity-base-text-field__input {
     min-height: 110px;
-    padding: 8px 10px;
+    padding: 8px;
+    border-width: 1px;
+    border-radius: 3px;
     -unity-text-align: upper-left;
     white-space: normal;
 }
@@ -946,14 +1134,14 @@
     margin-bottom: 4px;
 }
 
-.unity-base-popup-field__arrow {
-    -unity-background-image-tint-color: var(--text-dim);
-}
-
 .field-row > .labeled {
     flex-grow: 1;
     flex-basis: 0;
     justify-content: center;
+}
+
+.unity-base-popup-field__arrow {
+    -unity-background-image-tint-color: var(--ink-soft);
 }
 
 .search-field {
@@ -969,22 +1157,23 @@
     min-width: 0;
     flex-grow: 1;
     flex-shrink: 1;
-    color: var(--text);
+    color: var(--ink);
     white-space: normal;
 }
 
 .toggle .unity-toggle__checkmark {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    border-color: var(--border);
-    background-color: var(--surface-2);
+    width: 22px;
+    height: 22px;
+    border-width: 1.5px;
+    border-radius: 3px;
+    border-color: var(--ink-soft);
+    background-color: var(--paper-inset);
 }
 
 .toggle:checked .unity-toggle__checkmark,
 .toggle .unity-toggle__input:checked > .unity-toggle__checkmark {
-    background-color: var(--accent);
-    border-color: var(--accent);
+    background-color: var(--crimson);
+    border-color: var(--crimson-dark);
     -unity-background-image-tint-color: #ffffff;
 }
 
@@ -996,18 +1185,27 @@
 /* Dropdown popup menu (lives at the panel root, so it is styled here) */
 
 .unity-base-dropdown__container-inner {
-    background-color: var(--surface-2);
-    border-color: var(--border);
-    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: 3px;
+    background-color: #f6ecd4;
 }
 
 .unity-base-dropdown__item {
     min-height: 40px;
 }
 
+.unity-base-dropdown__item:hover {
+    background-color: #e8d6ae;
+}
+
 .unity-base-dropdown__label {
-    font-size: 15px;
-    color: var(--text);
+    font-size: 17px;
+    color: var(--ink);
+}
+
+.unity-base-dropdown__checkmark {
+    -unity-background-image-tint-color: var(--crimson);
 }
 
 /* ------------------------------------------------------------ dialogs */
@@ -1021,23 +1219,29 @@
     padding: 16px;
     justify-content: center;
     align-items: center;
-    background-color: rgba(0, 0, 0, 0.65);
+    background-color: rgba(25, 12, 6, 0.72);
 }
 
 .dialog {
     width: 100%;
     max-width: 480px;
     max-height: 92%;
-    padding: 16px;
-    border-radius: 14px;
-    background-color: var(--surface);
+    padding: 20px 18px 16px 18px;
+    border-width: 2px;
+    border-color: var(--gold);
+    border-radius: 4px;
+    background-color: #f5ead0;
+    background-image: url("project://database/Assets/DnD/App/Art/parchment.png");
+    background-size: 512px 512px;
+    background-repeat: repeat;
 }
 
 .dialog-title {
-    font-size: 19px;
+    font-size: 20px;
     -unity-font-style: bold;
-    margin-bottom: 10px;
+    color: var(--crimson);
     white-space: normal;
+    -unity-text-align: middle-center;
 }
 
 .dialog-scroll {
@@ -1046,8 +1250,8 @@
 }
 
 .dialog-text {
-    white-space: normal;
     margin: 4px 0;
+    white-space: normal;
 }
 
 .dialog-buttons {
@@ -1063,19 +1267,19 @@
 
 .pick-row {
     padding: 10px 6px;
-    border-radius: 6px;
+    border-radius: 4px;
     border-bottom-width: 1px;
-    border-bottom-color: var(--surface-2);
+    border-bottom-color: var(--line-soft);
 }
 
 .pick-name {
-    font-size: 16px;
+    font-size: 18px;
     white-space: normal;
 }
 
 .pick-detail {
-    font-size: 12px;
-    color: var(--text-dim);
+    font-size: 14px;
+    color: var(--ink-soft);
     white-space: normal;
 }
 
@@ -1085,9 +1289,11 @@
     right: 24px;
     bottom: 96px;
     padding: 12px 16px;
-    border-radius: 10px;
-    background-color: #3d3546;
-    color: var(--text);
+    border-width: 1px;
+    border-color: var(--gold);
+    border-radius: 6px;
+    background-color: #3a2216;
+    color: var(--gold-bright);
     white-space: normal;
     -unity-text-align: middle-center;
 }

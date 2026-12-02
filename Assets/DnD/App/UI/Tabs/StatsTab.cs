@@ -17,7 +17,7 @@ namespace DnD.App
 
             if (sheet.warnings.Count > 0)
             {
-                var warn = Ui.Div("card", "warning-card").Into(root);
+                var warn = Ui.Card(root, "warning-card");
                 foreach (var w in sheet.warnings) Ui.Text(w, "warning-text").Into(warn);
             }
 

@@ -58,11 +58,12 @@ namespace DnD.App
         {
             var sheet = CharacterCalculator.Calculate(c);
             var card = Ui.Row("char-card", "tappable");
+            card.Add(new CornerFlourish());
             card.RegisterCallback<ClickEvent>(_ => app.OpenCharacter(c));
 
             var badge = Ui.Div("level-badge").Into(card);
-            Ui.Text(sheet.level.ToString(), "level-badge-value").Into(badge);
-            Ui.Text("LVL", "level-badge-caption").Into(badge);
+            badge.Add(new D20Badge(sheet.level.ToString()));
+            Ui.Text("Level", "level-badge-caption").Into(badge);
 
             var info = Ui.Div("char-info").Into(card);
             Ui.Text(string.IsNullOrWhiteSpace(c.name) ? "Unnamed" : c.name, "char-name").Into(info);
@@ -77,7 +78,7 @@ namespace DnD.App
             fill.EnableInClassList("hp-low", pct <= 0.25f);
             Ui.Text($"{sheet.CurrentHp}/{sheet.maxHp.Total} HP", "hp-mini-text").Into(hpRow);
 
-            var more = Ui.Btn("•••", () => ShowActions(c), "btn-icon").Into(card);
+            var more = Ui.IconBtn(Icon.Kind.Dots, () => ShowActions(c), "more-btn").Into(card);
             more.RegisterCallback<ClickEvent>(e => e.StopPropagation());
             return card;
         }

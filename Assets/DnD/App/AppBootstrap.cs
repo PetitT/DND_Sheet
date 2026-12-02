@@ -42,7 +42,7 @@ namespace DnD.App
             settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
             settings.match = 0f;
             settings.clearColor = true;
-            settings.colorClearValue = new Color32(0x14, 0x12, 0x18, 0xFF);
+            settings.colorClearValue = new Color32(0x3A, 0x22, 0x16, 0xFF);
             return settings;
         }
     }
